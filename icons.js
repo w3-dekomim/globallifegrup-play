@@ -1,4 +1,4 @@
-// Global Life Play v3.0 — Özel 3B Pixar Tarzı WebP İkon Seti + Vektör Yedekler
+// Global Life Play v4.0.0 — Tam 12'li 3B Pixar Tarzı WebP İkon Seti + Vektör Yedekler
 (function () {
   "use strict";
 
@@ -8,7 +8,8 @@
 
   const IMG_ICONS = [
     "ana-sayfa", "kiz", "araba", "ates-ve-buz", "macera",
-    "spor", "iki-kisilik", "bulmaca", "birlestirme", "beceri"
+    "spor", "iki-kisilik", "bulmaca", "birlestirme", "beceri",
+    "kelime", "egitici"
   ];
 
   // Alt kategori eşlemeleri de uyumlu 3B ikonları kullansın
@@ -48,11 +49,11 @@
   window.GLG_ICONS = {
     get: function (slug, fallbackEmoji) {
       if (IMG_ICONS.indexOf(slug) !== -1) {
-        return `<img class="ico-3d" src="./ico-${slug}.webp?v=3.0.0" alt="" width="42" height="42" decoding="async">`;
+        return `<img class="ico-3d" src="./ico-${slug}.webp?v=4.0.0" alt="" width="42" height="42" decoding="async">`;
       }
       if (SVGS[slug]) return SVGS[slug];
       if (ALIASES[slug]) {
-        return `<img class="ico-3d" src="./ico-${ALIASES[slug]}.webp?v=3.0.0" alt="" width="28" height="28" loading="lazy" decoding="async">`;
+        return `<img class="ico-3d" src="./ico-${ALIASES[slug]}.webp?v=4.0.0" alt="" width="28" height="28" loading="lazy" decoding="async">`;
       }
       return `<span class="ico-emoji">${fallbackEmoji || "🎮"}</span>`;
     }

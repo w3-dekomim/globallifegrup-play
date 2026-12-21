@@ -9,15 +9,15 @@ window.GLG_PLAY_CONFIG = {
   walletAddress: "0x2A6FDf0a589de5280D53E7284dE04768c36978De",
   updatedAtTr: "21 Aralık 2026",
   updatedAtEn: "December 21, 2026",
-  version: "v3.0.0",
+  version: "v4.0.0",
   // Sayfa başına gösterilecek maksimum oyun (binlerce oyun için sayfalama)
   pageSize: 24,
   // GameDistribution embed URL'lerine otomatik eklenen onaylı referans adres
   gdReferrerUrl: "https://web3.dekomim.app/",
   // Çoklu yayıncı kataloğu: gm-catalog.json Cloudflare Edge CDN üzerinden
-  // anında (0 HTTP 429 hatasıyla) 1.500+ gerçek GameMonetize oyununu yükler.
+  // anında (0 HTTP 429 hatasıyla) 1.239 gerçek GameMonetize oyununu yükler.
   externalFeeds: [
-    { provider: "GameMonetize", url: "./gm-catalog.json?v=2.3.0" }
+    { provider: "GameMonetize", url: "./gm-catalog.json?v=4.0.0" }
   ],
   // Geriye dönük tekli JSON besleme yolu (opsiyonel)
   externalFeedUrl: "",

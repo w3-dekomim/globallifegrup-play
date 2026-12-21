@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Global Life Play — 1.263+ ücretsiz, kurulumsuz HTML5 oyun! Araba, Yarış, Kız, İki Kişilik, Futbol, Bulmaca, Aksiyon, Macera, 2048 ve Tetris oyunlarını hemen oyna.">
   <meta name="robots" content="index, follow">
+  <meta name="google-site-verification" content="iWzKL76FjC8rGNLeHZCNOBEDLw-Bvh6Ag1yRi-5MToQ" />
   <link rel="canonical" href="https://web3.dekomim.app/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="tr_TR">
@@ -21,10 +22,12 @@
   <meta name="twitter:image" content="https://web3.dekomim.app/og-cover.jpg">
   <meta name="theme-color" content="#0d2d5e">
   <title>GLOBAL LIFE PLAY — Ücretsiz Online Oyunlar Oyna</title>
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3.0.0">
-  <link rel="stylesheet" href="./styles.css?v=3.0.0">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=4.0.0">
+  <link rel="stylesheet" href="./styles.css?v=4.0.1">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"Global Life Play","url":"https://web3.dekomim.app/","inLanguage":"tr-TR","description":"1.263+ ücretsiz, kurulumsuz online HTML5 oyun portalı."},{"@type":"Organization","name":"Global Life Grup","url":"https://web3.dekomim.app/","logo":"https://web3.dekomim.app/og-cover.jpg"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Tüm oyunlar ücretsiz mi?","acceptedAnswer":{"@type":"Answer","text":"Evet, Global Life Play portalındaki 1.263+ HTML5 oyunun tamamı ücretsiz ve kurulumsuzdur."}},{"@type":"Question","name":"İki kişilik oyunları aynı bilgisayarda oynayabilir miyim?","acceptedAnswer":{"@type":"Answer","text":"Evet, İki Kişilik kategorisindeki oyunlar tek cihazda arkadaşlarınızla oynanabilir."}}]}]}
+  {"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"Global Life Play","url":"https://web3.dekomim.app/","inLanguage":"tr-TR","description":"1.263+ ücretsiz, kurulumsuz online HTML5 oyun portalı.","potentialAction":{"@type":"SearchAction","target":"https://web3.dekomim.app/?q={search_term_string}","query-input":"required name=search_term_string"}},{"@type":"Organization","name":"Global Life Grup","url":"https://web3.dekomim.app/","logo":"https://web3.dekomim.app/og-cover.jpg"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Tüm oyunlar ücretsiz mi?","acceptedAnswer":{"@type":"Answer","text":"Evet, Global Life Play portalındaki 1.263+ HTML5 oyunun tamamı ücretsiz ve kurulumsuzdur. Yerleşik 24 özgün ve MIT açık kaynak oyun tamamen reklamsızdır."}},{"@type":"Question","name":"İki kişilik oyunları aynı bilgisayarda oynayabilir miyim?","acceptedAnswer":{"@type":"Answer","text":"Evet, İki Kişilik kategorisindeki oyunlar tek cihazda arkadaşlarınızla oynanabilir."}},{"@type":"Question","name":"Oyunlar mobil ve tablette çalışıyor mu?","acceptedAnswer":{"@type":"Answer","text":"Evet, Dikey/Mobil filtresini kullanarak dokunmatik uyumlu oyunları kolayca bulabilir ve PWA olarak ana ekrana ekleyebilirsiniz."}}]}]}
   </script>
 </head>
 <body>
@@ -32,7 +35,7 @@
     <div class="banner-stars" aria-hidden="true"></div>
     <div class="container banner-inner">
       <div class="mascot-group" aria-hidden="true">
-        <img src="./mascot-duo.webp?v=3.0.0" alt="" class="mascot-img" width="201" height="110" decoding="async">
+        <img src="./mascot-duo.webp?v=4.0.0" alt="" class="mascot-img" width="201" height="110" decoding="async">
       </div>
 
       <a href="#/" class="brand-center" aria-label="Global Life Play Ana Sayfa">
@@ -50,6 +53,7 @@
           <button type="button" class="lang-btn is-active" data-lang="tr">TR</button>
           <button type="button" class="lang-btn" data-lang="en">EN</button>
         </div>
+        <button type="button" class="pill-ctrl pill-icon" id="theme-btn" title="Gece / Gündüz Teması" aria-label="Tema değiştir">🌙</button>
         <button type="button" class="pill-ctrl" id="fav-nav-btn">❤️ <span data-i18n="navFavs">Favoriler</span> (<span id="fav-count">0</span>)</button>
         <button type="button" class="pill-ctrl pill-blue" id="profile-btn">🎮 <span id="hdr-xp">0 XP</span></button>
       </div>
@@ -187,8 +191,14 @@
               <button type="button" class="sort-pill is-active" data-sort="popular" data-i18n="sortPop">En çok oynanan</button>
               <button type="button" class="sort-pill" data-sort="newest" data-i18n="sortNew">En yeni</button>
               <button type="button" class="sort-pill" data-sort="rated" data-i18n="sortRated">En yüksek puanlı</button>
-              <button type="button" class="sort-pill" data-toggle-stats>👁</button>
+              <button type="button" class="sort-pill" data-toggle-stats title="İstatistikleri göster/gizle">👁</button>
             </div>
+          </div>
+          <div class="filter-chips" id="filter-chips" hidden>
+            <button type="button" class="filter-chip is-active" data-filter="all" data-i18n="fltAll">Tümü</button>
+            <button type="button" class="filter-chip" data-filter="landscape" data-i18n="fltLand">🖥 Yatay</button>
+            <button type="button" class="filter-chip" data-filter="portrait" data-i18n="fltPort">📱 Dikey / Mobil</button>
+            <button type="button" class="filter-chip" data-filter="builtin" data-i18n="fltBuiltin">⭐ Reklamsız / Yerleşik</button>
           </div>
           <div class="grid-5" id="list-grid"></div>
           <div class="pager" id="list-pager" hidden></div>
@@ -211,6 +221,7 @@
           <button type="button" class="act-icon" id="play-pause-btn" title="Duraklat">⏸</button>
           <button type="button" class="act-icon" id="play-restart-btn" title="Yeniden başlat">↻</button>
           <button type="button" class="act-icon" id="play-share-btn" title="Paylaş">🔗</button>
+          <button type="button" class="act-icon" id="play-cinema-btn" title="Sinema Modu">🎬</button>
           <a class="act-icon" id="play-ext-btn" target="_blank" rel="noopener" title="Yeni sekmede aç" hidden>↗</a>
           <button type="button" class="act-icon" id="play-fs-btn" title="Tam ekran">⛶</button>
         </div>
@@ -250,7 +261,7 @@
           </div>
           <div class="rail-box">
             <h3>🌐 Web3 · IPFS</h3>
-            <p><code style="font-size:0.75rem;color:var(--blue);">globallifegrup.web3</code> · <span data-i18n="adFreeNote">Reklamsız ve kurulumsuz çalışır.</span></p>
+            <p><code style="font-size:0.75rem;color:var(--blue);">globallifegrup.web3</code> · <span data-i18n="adFreeNote">Kurulumsuz, ücretsiz ve anında oynanır.</span></p>
           </div>
         </aside>
       </div>
@@ -294,7 +305,7 @@
       <div class="footer-cols">
         <div>
           <strong style="font-size:1.1rem;color:var(--navy);">GLOBAL LIFE PLAY</strong>
-          <p style="font-size:0.8rem;color:var(--muted);margin:6px 0;" data-i18n="footerDesc">Kısa molalar için reklamsız, kurulumsuz ücretsiz Web3 oyun portalı.</p>
+          <p style="font-size:0.8rem;color:var(--muted);margin:6px 0;" data-i18n="footerDesc">Kısa molalar için kurulumsuz, ücretsiz Web2 &amp; Web3 oyun portalı.</p>
           <code style="font-size:0.78rem;color:var(--blue);font-weight:800;">globallifegrup.web3 · Polygon</code>
         </div>
         <div>
@@ -307,25 +318,31 @@
         <div>
           <h4 data-i18n="fCats">KATEGORİLER</h4>
           <button type="button" data-route="#/tum-kategoriler" data-i18n="allCatsBtn">Tüm Kategoriler</button>
-          <button type="button" data-route="#/kategori/araba">Araba</button>
-          <button type="button" data-route="#/kategori/ates-ve-buz">Ateş &amp; Buz</button>
-          <button type="button" data-route="#/kategori/iki-kisilik">İki Kişilik</button>
+          <a href="./kategori/araba/">Araba</a>
+          <a href="./kategori/ates-ve-buz/">Ateş &amp; Buz</a>
+          <a href="./kategori/iki-kisilik/">İki Kişilik</a>
+          <a href="./kategori/kiz/">Kız Oyunları</a>
         </div>
         <div>
           <h4 data-i18n="fUser">OYUNCU</h4>
           <button type="button" data-route="#/favorilerim" data-i18n="navFavs">Favoriler</button>
           <button type="button" data-route="#/son-oynananlar" data-i18n="recentLabel">Son Oynananlar</button>
           <button type="button" id="footer-profile-btn" data-i18n="profileMenu">Profil &amp; Skorlar</button>
+          <button type="button" id="pwa-install-btn" hidden data-i18n="installApp">📲 Uygulama Yükle</button>
         </div>
         <div>
           <h4 data-i18n="fWeb3">PLATFORM</h4>
+          <a href="./hakkimizda/" data-i18n="linkAbout">Hakkımızda</a>
+          <a href="./gizlilik/" data-i18n="linkPrivacy">Gizlilik Politikası</a>
+          <a href="./iletisim/" data-i18n="linkContact">İletişim</a>
+          <a href="./dmca/">DMCA / Telif</a>
           <button type="button" id="feed-info-btn" data-i18n="partnerFeed">Yayıncı API (JSON)</button>
           <span style="display:block;font-size:0.78rem;color:var(--muted);margin-top:4px;" id="footer-mode">HTTPS / IPFS</span>
         </div>
       </div>
       <div class="footer-bottom">
         <span>2026 <strong>Global Life Play</strong> · Global Life Grup · <span id="updated-at">21 Aralık 2026</span></span>
-        <span id="version-tag">v3.0.0 · 1.263 HTML5 Oyun</span>
+        <span id="version-tag">v4.0.0 · 1.263 HTML5 Oyun</span>
       </div>
     </div>
   </footer>
@@ -341,10 +358,18 @@
         <input id="nick-input" type="text" maxlength="20" style="flex:1;" value="Oyuncu-01">
         <button type="button" class="mini-pill-btn is-on" id="save-nick-btn" data-i18n="saveBtn">Kaydet</button>
       </div>
-      <div style="display:flex;justify-content:space-between;background:#fef3c7;padding:10px 12px;border-radius:12px;margin-bottom:10px;font-weight:800;">
-        <span id="prof-lv">LV 1</span>
-        <span id="prof-xp">0 XP</span>
-        <span id="prof-plays">0 oyun</span>
+      <div class="xp-card">
+        <div class="xp-stats">
+          <span id="prof-lv">LV 1</span>
+          <span id="prof-xp">0 XP</span>
+          <span id="prof-streak">🔥 1 gün</span>
+          <span id="prof-plays">0 oyun</span>
+        </div>
+        <div class="xp-bar"><div class="xp-fill" id="xp-progress-fill" style="width:0%"></div></div>
+      </div>
+      <div class="badge-sec">
+        <h3 style="margin:0 0 6px;font-size:0.86rem;color:var(--navy);" data-i18n="badgesTitle">🏅 Başarım Rozetleri</h3>
+        <div class="badge-grid" id="badge-grid"></div>
       </div>
       <button type="button" class="btn-full-blue" id="wallet-btn" data-i18n="walletConnect">Web3 Cüzdan Bağla (Opsiyonel)</button>
       <p id="wallet-msg" style="font-size:0.78rem;color:var(--muted);margin:8px 0 0;"></p>
@@ -362,15 +387,17 @@
     </div>
   </div>
 
-  <script src="./config.js?v=3.0.0"></script>
-  <script src="./icons.js?v=3.0.0"></script>
-  <script src="./catalog.js?v=3.0.0"></script>
-  <script src="./games.js?v=3.0.0"></script>
-  <script src="./games-arcade.js?v=3.0.0"></script>
-  <script src="./games-puzzle.js?v=3.0.0"></script>
-  <script src="./games-multi.js?v=3.0.0"></script>
-  <script src="./games-creative.js?v=3.0.0"></script>
-  <script src="./games-mit.js?v=3.0.0"></script>
-  <script src="./app.js?v=3.0.0"></script>
+  <div id="toast-box" class="toast-box" aria-live="polite"></div>
+
+  <script src="./config.js?v=4.0.0"></script>
+  <script src="./icons.js?v=4.0.0"></script>
+  <script src="./catalog.js?v=4.0.0"></script>
+  <script src="./games.js?v=4.0.0"></script>
+  <script src="./games-arcade.js?v=4.0.0"></script>
+  <script src="./games-puzzle.js?v=4.0.0"></script>
+  <script src="./games-multi.js?v=4.0.0"></script>
+  <script src="./games-creative.js?v=4.0.0"></script>
+  <script src="./games-mit.js?v=4.0.0"></script>
+  <script src="./app.js?v=4.0.1"></script>
 </body>
 </html>

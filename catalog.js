@@ -10,7 +10,7 @@
     { slug: "macera", icon: "🗺️", nameTr: "Macera", nameEn: "Adventure", color: "#f97316", nav: true, subs: ["aksiyon", "platform"] },
     { slug: "spor", icon: "⚽", nameTr: "Spor", nameEn: "Sports", color: "#16a34a", nav: true, subs: ["futbol", "iki-kisilik"] },
     { slug: "iki-kisilik", icon: "👥", nameTr: "İki Kişilik", nameEn: "2 Player", color: "#2563eb", nav: true, subs: ["ates-ve-buz", "spor", "strateji"] },
-    { slug: "bulmaca", icon: "🧩", nameTr: "Bulmaca", nameEn: "Puzzle", color: "#8b5cf6", nav: true, subs: ["zeka", "kelime", "birlesme"] },
+    { slug: "bulmaca", icon: "🧩", nameTr: "Bulmaca", nameEn: "Puzzle", color: "#8b5cf6", nav: true, subs: ["zeka", "kelime", "birlestirme"] },
     { slug: "birlestirme", icon: "🔢", nameTr: "Birleştirme", nameEn: "Merge", color: "#06b6d4", nav: true, subs: ["bulmaca", "balon"] },
     { slug: "beceri", icon: "🕹️", nameTr: "Beceri", nameEn: "Skill", color: "#e11d48", nav: true, subs: ["arcade", "platform", "efsaneler"] },
     { slug: "cocuk", icon: "🧸", nameTr: "Çocuk", nameEn: "Kids", color: "#f59e0b", nav: false, subs: ["egitici", "boyama", "balon"] },
@@ -274,6 +274,10 @@
 
   // Kapakları önceden hazırla
   GAMES.forEach(function (g) {
+    g.isBuiltin = true;
+    g.width = g.width || 840;
+    g.height = g.height || 560;
+    g.isPortrait = false;
     g.thumbSquare = buildCover(g.id, "square");
     g.thumbWide = buildCover(g.id, "wide");
     g.thumbHero = buildCover(g.id, "hero");
@@ -398,8 +402,8 @@
     const fallback = buildCover(primary === "araba" ? "otoyol-yarisi" : primary === "spor" ? "altin-penalti" : primary === "kiz" ? "stil-atolyesi" : primary === "bulmaca" ? "sayi-2048" : "asteroid-pulse", "square");
     const w = Number(item.width || item.Width || 0);
     const h = Number(item.height || item.Height || 0);
-    const desc = String(item.descTr || item.descEn || item.description || item.Description || "").trim();
-    const ctrl = String(item.controlsTr || item.controlsEn || item.instructions || "Fare, klavye veya dokunmatik ile oynanır.").trim();
+    const desc = String(item.descTr || item.descEn || item.description || item.Description || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+    const ctrl = String(item.controlsTr || item.controlsEn || item.instructions || "Fare, klavye veya dokunmatik ile oynanır.").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
     const rk = Number(item.rkScore || 0);
     const slugBase = slugify(item.slug || title);
     const slug = GAMES.some(function (g) { return g.slug === slugBase; }) ? (slugBase + "-" + slugify(id).slice(-5)) : slugBase;
@@ -411,16 +415,21 @@
       engine: "iframe",
       provider: provider,
       isExternal: true,
+      isBuiltin: false,
       embedUrl: safeUrl,
+      width: w,
+      height: h,
+      isPortrait: Boolean(h > w && w > 0),
       aspectRatio: item.aspectRatio || (w > 0 && h > 0 ? (w + " / " + h) : "16 / 10"),
+      tags: rawTags,
       primaryCategory: primary,
       categories: cats,
       collections: Array.isArray(item.collections) && item.collections.length ? item.collections : ["new", "recommended"],
       featured: Boolean(item.featured || (thumb && provider === "GameMonetize" && GAMES.filter(function (x) { return x.featured; }).length < 12)),
       descTr: desc || (provider + " lisanslı HTML5 tarayıcı oyunu."),
-      descEn: String(item.descEn || item.description || item.Description || (provider + " licensed HTML5 browser game.")),
+      descEn: String(item.descEn || item.description || item.Description || (provider + " licensed HTML5 browser game.")).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim(),
       controlsTr: ctrl,
-      controlsEn: String(item.controlsEn || item.instructions || "Played with mouse, keyboard, or touch."),
+      controlsEn: String(item.controlsEn || item.instructions || "Played with mouse, keyboard, or touch.").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim(),
       releaseDate: String(item.releaseDate || item.date_published || "2026-12-21").slice(0, 10),
       basePlays: Number(item.basePlays || (rk > 0 ? Math.round(rk * 15000) : (4500 + (Math.abs(String(id).split("").reduce(function (a, ch) { return a + ch.charCodeAt(0); }, 0)) * 97) % 18000))),
       baseLikes: Number(item.baseLikes || (760 + (String(title).length * 29) % 450)),
@@ -454,6 +463,10 @@
           engine: "local-iframe",
           provider: item.provider || "MIT Open Source",
           license: item.license || "MIT",
+          isBuiltin: true,
+          width: 800,
+          height: 600,
+          isPortrait: false,
           primaryCategory: "efsaneler",
           categories: ["efsaneler", "arcade"],
           collections: ["legends", "recommended"],

@@ -1,0 +1,38 @@
+{
+  "name": "GLOBAL LIFE PLAY — Ücretsiz Online Oyunlar",
+  "short_name": "GL Play",
+  "description": "1.263+ ücretsiz, kurulumsuz HTML5 tarayıcı oyun portalı: Araba, Kız, Spor, İki Kişilik, Bulmaca ve Macera.",
+  "lang": "tr-TR",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0d2d5e",
+  "theme_color": "#0d2d5e",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "shortcuts": [
+    { "name": "Araba Oyunları", "url": "./#/kategori/araba" },
+    { "name": "İki Kişilik", "url": "./#/kategori/iki-kisilik" },
+    { "name": "Efsaneler Köşesi", "url": "./#/kategori/efsaneler" },
+    { "name": "Favorilerim", "url": "./#/favorilerim" }
+  ]
+}

@@ -1,26 +1,20 @@
 {
-  "_comment": "Onaylı HTML5 yayıncı hesabı (GameDistribution / Famobi vb.) açtığınızda bu dosyayı kopyalayıp external-feed.json olarak kaydedin ve config.js içinde externalFeedUrl değerini './external-feed.json' yapın.",
+  "_comment": "Global Life Play v2.1.0 çoklu yayıncı feed örneği. GameDistribution, GameMonetize veya GamePix hesabınız onaylandığında gerçek JSON adresini config.js → externalFeeds dizisine ekleyin veya bu dosyayı external-feed.json adıyla doldurun.",
   "games": [
     {
       "id": "gd-ornek-oyun",
       "slug": "ornek-lisansli-oyun",
       "title": "Örnek Lisanslı HTML5 Oyun",
-      "engine": "iframe",
       "provider": "GameDistribution",
       "embedUrl": "https://html5.gamedistribution.com/BURAYA_ONAYLI_OYUN_ID/",
       "thumbnailUrl": "",
-      "primaryCategory": "macera",
-      "categories": ["macera", "arcade"],
-      "collections": ["new"],
-      "aspectRatio": "16/10",
-      "descTr": "GameDistribution yayıncı hesabınızdan alınan yasal embed oyun açıklaması.",
-      "descEn": "Licensed embed game description from your approved GameDistribution publisher account.",
-      "controlsTr": "Fare veya klavye ile oynanır.",
-      "controlsEn": "Played with mouse or keyboard.",
-      "releaseDate": "2026-12-21",
-      "basePlays": 0,
-      "baseLikes": 1,
-      "baseDislikes": 0
+      "category": "Adventure",
+      "tags": "2 Player, Platform, Classic",
+      "width": 800,
+      "height": 600,
+      "description": "Onaylı yayıncı hesabınızdan alınan lisanslı HTML5 iframe oyun örneği.",
+      "instructions": "Fare, klavye veya dokunmatik ile oynanır.",
+      "releaseDate": "2026-12-21"
     }
   ]
 }

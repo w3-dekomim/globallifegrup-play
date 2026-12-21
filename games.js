@@ -325,9 +325,17 @@
     bindCanvasLoop: bindCanvasLoop,
     register: register,
     mount: function (game, container, hooks) {
-      if (game.engine === "iframe" && game.embedUrl) {
-        container.innerHTML = `<iframe class="glp-iframe" src="${game.embedUrl}" allow="autoplay; fullscreen; gamepad *; accelerometer *; gyroscope *; clipboard-write *" loading="eager" referrerpolicy="no-referrer-when-downgrade" title="${game.title}"></iframe>`;
-        return { pause: function () {}, resume: function () {}, restart: function () { const f = container.querySelector("iframe"); if (f) f.src = f.src; }, destroy: function () { container.innerHTML = ""; } };
+      if ((game.engine === "iframe" && game.embedUrl) || (game.engine === "local-iframe" && game.localUrl)) {
+        const src = game.engine === "local-iframe" ? game.localUrl : game.embedUrl;
+        const safeTitle = String(game.title || "Game").replace(/"/g, "&quot;");
+        const refAttr = game.engine === "local-iframe" ? 'referrerpolicy="same-origin"' : 'referrerpolicy="no-referrer-when-downgrade"';
+        container.innerHTML = `<iframe class="glp-iframe" src="${src}" allow="autoplay; fullscreen; gamepad *; accelerometer *; gyroscope *; clipboard-write *" allowfullscreen loading="eager" ${refAttr} title="${safeTitle}"></iframe>`;
+        return {
+          pause: function () {},
+          resume: function () {},
+          restart: function () { const f = container.querySelector("iframe"); if (f) f.src = f.src; },
+          destroy: function () { container.innerHTML = ""; }
+        };
       }
       const fn = registry[game.id];
       if (!fn) {

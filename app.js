@@ -26,7 +26,8 @@
       allGames: "Tüm Oyunlar", profileMenu: "Profil & Skorlar", partnerFeed: "Yayıncı API (JSON)",
       saveBtn: "Kaydet", walletConnect: "Web3 Cüzdan Bağla (Opsiyonel)", featuredBadge: "★ Öne Çıkan Oyun",
       playNow: "Oyna ▶", playsWord: "x oynandı", gameOver: "OYUN BİTTİ", paused: "DURAKLATILDI",
-      scoreWord: "Skorun: ", xpWord: " | Kazanılan XP: +"
+      scoreWord: "Skorun: ", xpWord: " | Kazanılan XP: +",
+      loadFeedBtn: "Katalog Bağla", clearFeedBtn: "Temizle"
     },
     en: {
       pageTitle: "GLOBAL LIFE PLAY — Play Free Online Games",
@@ -46,7 +47,8 @@
       allGames: "All Games", profileMenu: "Profile & Scores", partnerFeed: "Publisher API (JSON)",
       saveBtn: "Save", walletConnect: "Connect Web3 Wallet (Optional)", featuredBadge: "★ Featured Game",
       playNow: "Play ▶", playsWord: " plays", gameOver: "GAME OVER", paused: "PAUSED",
-      scoreWord: "Score: ", xpWord: " | XP Earned: +"
+      scoreWord: "Score: ", xpWord: " | XP Earned: +",
+      loadFeedBtn: "Connect Feed", clearFeedBtn: "Clear"
     }
   };
 
@@ -77,9 +79,11 @@
     const st = gameStats(g);
     const isFav = state.favorites.includes(g.id);
     const lbl = labelOverride || catName(CAT.getCategory(g.primaryCategory));
+    const fb = (g.fallbackThumb || "").replace(/"/g, "&quot;");
+    const errAttr = g.isExternal && fb ? ` onerror="this.onerror=null;this.src='${fb}'"` : "";
     return `<button type="button" class="game-card" data-open-game="${g.slug}">
       <div class="gc-thumb">
-        <img src="${g.thumbSquare}" alt="${g.title}" loading="lazy">
+        <img src="${g.thumbSquare}" alt="${g.title}" loading="lazy"${errAttr}>
         ${isFav ? `<span class="gc-fav-dot">❤️</span>` : ""}
       </div>
       <h3 class="gc-title">${g.title}</h3>
@@ -245,16 +249,21 @@
 
   let activeListSort = "popular";
   let lastListGames = [];
-  function renderListView(title, games, crumbs, showDirs) {
+  let activePage = 1;
+  const PAGE_SIZE = Math.max(12, Number(CFG.pageSize || 24));
+  function renderListView(title, games, crumbs, showDirs, keepPage) {
     lastListGames = games;
+    if (!keepPage) activePage = 1;
     document.getElementById("list-title").textContent = title;
     document.getElementById("list-breadcrumbs").innerHTML = crumbs;
     bindGameButtons(document.getElementById("list-breadcrumbs"));
     document.getElementById("sort-pills").hidden = Boolean(showDirs);
     document.getElementById("list-grid").hidden = Boolean(showDirs);
     document.getElementById("dir-grid").hidden = !showDirs;
+    const pager = document.getElementById("list-pager");
 
     if (showDirs) {
+      if (pager) pager.hidden = true;
       const dg = document.getElementById("dir-grid");
       dg.innerHTML = CAT.CATEGORIES.filter(c => !c.isHome).map(c => {
         const count = CAT.GAMES.filter(g => g.categories.includes(c.slug)).length;
@@ -269,9 +278,41 @@
       if (activeListSort === "rated") return gameStats(b).pct - gameStats(a).pct;
       return gameStats(b).plays - gameStats(a).plays;
     });
+    const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
+    activePage = Math.min(Math.max(1, activePage), totalPages);
+    const start = (activePage - 1) * PAGE_SIZE;
+    const slice = sorted.slice(start, start + PAGE_SIZE);
     const lg = document.getElementById("list-grid");
-    lg.innerHTML = sorted.length ? sorted.map(g => cardHtml(g)).join("") : `<p style="grid-column:1/-1;color:var(--muted);">${state.lang === "en" ? "No games here yet." : "Bu listede henüz oyun yok."}</p>`;
+    lg.innerHTML = slice.length ? slice.map(g => cardHtml(g)).join("") : `<p style="grid-column:1/-1;color:var(--muted);">${state.lang === "en" ? "No games here yet." : "Bu listede henüz oyun yok."}</p>`;
     bindGameButtons(lg);
+
+    if (pager) {
+      if (totalPages <= 1) {
+        pager.hidden = true;
+        pager.innerHTML = "";
+      } else {
+        const btns = [];
+        btns.push(`<button type="button" class="pager-btn" data-pg="${activePage - 1}" ${activePage <= 1 ? "disabled" : ""}>‹</button>`);
+        for (let i = 1; i <= totalPages; i++) {
+          if (i === 1 || i === totalPages || Math.abs(i - activePage) <= 2) {
+            btns.push(`<button type="button" class="pager-btn ${i === activePage ? "is-active" : ""}" data-pg="${i}">${i}</button>`);
+          } else if (i === activePage - 3 || i === activePage + 3) {
+            btns.push(`<span style="color:var(--muted);font-weight:800;">…</span>`);
+          }
+        }
+        btns.push(`<button type="button" class="pager-btn" data-pg="${activePage + 1}" ${activePage >= totalPages ? "disabled" : ""}>›</button>`);
+        pager.innerHTML = btns.join("");
+        pager.hidden = false;
+        pager.querySelectorAll("[data-pg]").forEach(b => b.addEventListener("click", function () {
+          const n = Number(b.getAttribute("data-pg"));
+          if (n >= 1 && n <= totalPages) {
+            activePage = n;
+            renderListView(title, lastListGames, crumbs, false, true);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
+        }));
+      }
+    }
   }
 
   function renderSubBar(activeSlug) {
@@ -334,13 +375,16 @@
 
     document.getElementById("about-table").innerHTML = [
       [state.lang === "en" ? "Category" : "Kategori", catName(pCat)],
-      [state.lang === "en" ? "Engine" : "Motor", g.engine === "iframe" ? (g.provider || "HTML5 Embed") : "HTML5 / Canvas (Sıfır CDN)"],
+      [state.lang === "en" ? "Engine" : "Motor", g.engine === "iframe" ? (g.provider || "HTML5 Partner") : g.engine === "local-iframe" ? (g.provider || "MIT Open Source") : "HTML5 / Canvas (Sıfır CDN)"],
       [state.lang === "en" ? "Age Rating" : "Yaş Sınırı", g.ageRating || "6+"],
       [state.lang === "en" ? "Updated" : "Güncelleme", g.releaseDate],
       [state.lang === "en" ? "Rating" : "Puan", st.pct + "% (" + fmtNum(st.votes) + ")"],
       [state.lang === "en" ? "High Score" : "En İyi Skorun", String(state.bests[g.id] || 0)]
     ].map(r => `<div class="about-cell"><span>${r[0]}</span><strong>${r[1]}</strong></div>`).join("");
 
+    const pFrame = document.getElementById("player-frame");
+    const isEmbed = g.engine === "iframe" || g.engine === "local-iframe";
+    pFrame.classList.toggle("is-embed-mode", isEmbed);
     const mount = document.getElementById("game-mount");
     currentCtrl = ENG.mount(g, mount, {
       lang: state.lang,
@@ -467,10 +511,10 @@
     document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.setAttribute("placeholder", t(el.getAttribute("data-i18n-ph"))); });
     document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("is-active", b.getAttribute("data-lang") === state.lang));
     document.getElementById("updated-at").textContent = state.lang === "en" ? CFG.updatedAtEn : CFG.updatedAtTr;
-    document.getElementById("version-tag").textContent = `${CFG.version || "v2.0.0"} · ${CAT.GAMES.length} ${state.lang === "en" ? "Games" : "Özgün HTML5 Oyun"}`;
+    document.getElementById("version-tag").textContent = `${CFG.version || "v2.1.0"} · ${CAT.GAMES.length} ${state.lang === "en" ? "HTML5 Games" : "HTML5 Oyun (20 Özgün + MIT)"}`;
     document.getElementById("partner-note").textContent = state.lang === "en"
-      ? "Publisher Feed Ready: Add approved GameDistribution/Famobi JSON feed URL to externalFeedUrl in config.js to expand with hundreds of licensed iframe games."
-      : "Yayıncı Kataloğu Hazır: Onaylı GameDistribution/Famobi hesabınızdan alacağınız JSON adresini config.js → externalFeedUrl alanına yazarak yüzlerce lisanslı iframe oyunu doğrudan ekleyebilirsiniz.";
+      ? "Multi-Provider Feed Ready: Paste an approved GameDistribution, GameMonetize, or GamePix JSON URL below (or configure externalFeeds in config.js)."
+      : "Çoklu Yayıncı Kataloğu Hazır: Onaylı GameDistribution, GameMonetize veya GamePix JSON adresini aşağıdan test edebilir ya da config.js → externalFeeds alanına kalıcı ekleyebilirsiniz.";
     renderNav();
     route();
   }
@@ -592,26 +636,76 @@
     } catch (_e) {}
   });
 
-  // Footer mode & optional external approved feed loader
+  // Footer mode & multi-provider approved feed loader
   const host = window.location.hostname.toLowerCase();
   document.getElementById("footer-mode").textContent = host.includes("ipfs") ? "IPFS · GATEWAY" : host.endsWith(".web3") ? "WEB3 · POLYGON" : "HTTPS · EDGE (" + host + ")";
 
-  async function maybeLoadExternalFeed() {
-    if (!CFG.externalFeedUrl) return;
+  const FEED_KEY = "glg_play_custom_feed_v21";
+  const feedInput = document.getElementById("custom-feed-input");
+  const feedMsg = document.getElementById("feed-status-msg");
+
+  async function fetchFeedSource(srcUrl, providerHint, silent) {
+    if (!srcUrl || (!/^https:\/\//i.test(srcUrl) && !srcUrl.startsWith("./"))) {
+      if (!silent && feedMsg) feedMsg.textContent = state.lang === "en" ? "Enter a valid https:// or ./ JSON URL." : "Geçerli bir https:// veya ./ JSON adresi girin.";
+      return 0;
+    }
     try {
-      const res = await fetch(CFG.externalFeedUrl, { cache: "no-store" });
-      if (!res.ok) return;
+      const res = await fetch(srcUrl, { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
       const data = await res.json();
-      if (data && Array.isArray(data.games)) {
-        const added = CAT.registerExternalGames(data.games);
-        if (added > 0) { applyLang(state.lang); }
+      const added = CAT.registerExternalGames(data, providerHint);
+      if (!silent && feedMsg) {
+        feedMsg.textContent = added > 0
+          ? (state.lang === "en" ? `Loaded ${added} games! Total: ${CAT.GAMES.length}` : `${added} yeni oyun eklendi! Toplam: ${CAT.GAMES.length}`)
+          : (state.lang === "en" ? "Feed parsed, 0 new unique games found." : "Akış okundu; eklenecek yeni oyun bulunamadı.");
+      }
+      return added;
+    } catch (err) {
+      if (!silent && feedMsg) feedMsg.textContent = (state.lang === "en" ? "Could not load feed (CORS or network): " : "Akış yüklenemedi (CORS veya ağ): ") + String(err.message || err);
+      return 0;
+    }
+  }
+
+  async function maybeLoadExternalFeeds() {
+    let totalAdded = 0;
+    if (Array.isArray(CFG.externalFeeds)) {
+      for (const entry of CFG.externalFeeds) {
+        if (!entry) continue;
+        const u = typeof entry === "string" ? entry : entry.url;
+        const p = typeof entry === "object" ? entry.provider : "";
+        totalAdded += await fetchFeedSource(u, p, true);
+      }
+    }
+    if (CFG.externalFeedUrl) totalAdded += await fetchFeedSource(CFG.externalFeedUrl, "", true);
+    try {
+      const savedFeed = window.localStorage.getItem(FEED_KEY);
+      if (savedFeed && feedInput) {
+        feedInput.value = savedFeed;
+        totalAdded += await fetchFeedSource(savedFeed, "", true);
       }
     } catch (_e) {}
+    if (totalAdded > 0) applyLang(state.lang);
   }
+
+  document.getElementById("load-feed-btn")?.addEventListener("click", async function () {
+    const u = (feedInput.value || "").trim();
+    if (!u) return;
+    if (feedMsg) feedMsg.textContent = state.lang === "en" ? "Loading feed..." : "Katalog yükleniyor...";
+    const added = await fetchFeedSource(u, "", false);
+    if (added > 0) {
+      try { window.localStorage.setItem(FEED_KEY, u); } catch (_e) {}
+      applyLang(state.lang);
+    }
+  });
+  document.getElementById("clear-feed-btn")?.addEventListener("click", function () {
+    try { window.localStorage.removeItem(FEED_KEY); } catch (_e) {}
+    if (feedInput) feedInput.value = "";
+    if (feedMsg) feedMsg.textContent = state.lang === "en" ? "Saved feed cleared. Reload page to reset list." : "Kayıtlı adres silindi; listeyi sıfırlamak için sayfayı yenileyin.";
+  });
 
   window.addEventListener("hashchange", route);
   refreshHeader();
   renderRecent();
   applyLang(state.lang);
-  maybeLoadExternalFeed();
+  maybeLoadExternalFeeds();
 })();

@@ -1,0 +1,4 @@
+# Global Life Play (web3.dekomim.app / dekomim.app) — ads.txt
+# GameDistribution ve GameMonetize yayıncı panellerinden alacağınız
+# yetkili satıcı (authorized seller) satırlarını bu dosyanın altına ekleyin.
+# Onay öncesinde örnek veya sahte satıcı kimliği yazmayın.

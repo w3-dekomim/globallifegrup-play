@@ -279,6 +279,160 @@
     g.thumbHero = buildCover(g.id, "hero");
   });
 
+  const GENRE_MAP = [
+    [/car|driv|park|truck|taxi|bus|drift|traffic/i, ["araba", "yaris"]],
+    [/park/i, ["park", "araba"]],
+    [/rac|speed|moto|bike|rally|formula/i, ["yaris", "araba"]],
+    [/soccer|football|fifa|penalty|goal|world cup/i, ["futbol", "spor"]],
+    [/sport|basket|tennis|golf|bowling|hockey|boxing|ping/i, ["spor"]],
+    [/2[\s-]?player|two[\s-]?player|multiplayer|co-?op|versus|duo/i, ["iki-kisilik"]],
+    [/fire|water|lava|ice/i, ["ates-ve-buz", "iki-kisilik"]],
+    [/girl|dress|fashion|makeup|beauty|princess|salon|nail|hair|bride|avatar|style/i, ["kiz", "cozy"]],
+    [/color|paint|draw|pixel|art|craft|design/i, ["boyama", "cocuk", "cozy"]],
+    [/cook|bak|cake|pizza|kitchen|restaurant|burger|food/i, ["cozy", "kiz"]],
+    [/bubble|pop|zuma|marble/i, ["balon", "birlestirme"]],
+    [/merge|match[\s-]?3|2048|candy|jewel|block|tetris|stack|tile/i, ["birlestirme", "bulmaca"]],
+    [/word|crossword|spell|letter|quiz|trivia|sudoku|math/i, ["kelime", "zeka", "egitici"]],
+    [/logic|brain|chess|checkers|memory|mahjong|solitaire|card|board/i, ["zeka", "strateji"]],
+    [/strategy|tower[\s-]?def|war|empire|rts/i, ["strateji", "aksiyon"]],
+    [/puzzle|jigsaw|escape|maze|hidden|physics/i, ["bulmaca", "zeka"]],
+    [/platform|jump|run|runner|climb|obby|parkour/i, ["platform", "macera"]],
+    [/shoot|fps|gun|sniper|zombie|tank|space|alien|battle|fight|action|stickman/i, ["aksiyon", "arcade"]],
+    [/advent|quest|rpg|dungeon|temple|hero|surviv/i, ["macera", "aksiyon"]],
+    [/kid|baby|animal|pet|cute|learn|educat|farm|school/i, ["cocuk", "egitici"]],
+    [/classic|retro|arcade|snake|pacman|brick|pong|pinball/i, ["efsaneler", "arcade", "beceri"]],
+    [/skill|clicker|idle|hyper|casual|timing|reflex|slime|fruit/i, ["beceri", "arcade"]]
+  ];
+
+  function slugify(str) {
+    return String(str || "game")
+      .toLowerCase()
+      .replace(/[ğ]/g, "g").replace(/[ü]/g, "u").replace(/[ş]/g, "s")
+      .replace(/[ı]/g, "i").replace(/[ö]/g, "o").replace(/[ç]/g, "c")
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 48) || "game";
+  }
+
+  function mapCategories(rawGenre, rawTags, title) {
+    const bag = [rawGenre || "", rawTags || "", title || ""].join(" ");
+    const out = [];
+    GENRE_MAP.forEach(function (pair) {
+      if (pair[0].test(bag)) {
+        pair[1].forEach(function (slug) { if (out.indexOf(slug) === -1) out.push(slug); });
+      }
+    });
+    if (!out.length) out.push("arcade", "beceri");
+    return out;
+  }
+
+  function extractThumb(item) {
+    if (typeof item.thumbnailUrl === "string" && /^https:\/\//i.test(item.thumbnailUrl)) return item.thumbnailUrl;
+    if (typeof item.thumb === "string" && /^https:\/\//i.test(item.thumb)) return item.thumb;
+    if (typeof item.Thumb === "string" && /^https:\/\//i.test(item.Thumb)) return item.Thumb;
+    if (typeof item.banner_image === "string" && /^https:\/\//i.test(item.banner_image)) return item.banner_image;
+    if (typeof item.image === "string" && /^https:\/\//i.test(item.image)) return item.image;
+    if (Array.isArray(item.assets) && item.assets.length) {
+      const hit = item.assets.find(function (u) { return typeof u === "string" && /^https:\/\//i.test(u); });
+      if (hit) return hit;
+    }
+    if (Array.isArray(item.Asset) && item.Asset.length) {
+      const hit2 = item.Asset.find(function (u) { return typeof u === "string" && /^https:\/\//i.test(u); });
+      if (hit2) return hit2;
+    }
+    return "";
+  }
+
+  function finalizeEmbedUrl(rawUrl, provider) {
+    if (typeof rawUrl !== "string") return "";
+    const trimmed = rawUrl.trim();
+    if (!/^https:\/\//i.test(trimmed)) return "";
+    if (/gamedistribution\.com/i.test(trimmed) && !/gd_sdk_referrer_url=/i.test(trimmed)) {
+      const ref = (window.GLG_PLAY_CONFIG && window.GLG_PLAY_CONFIG.gdReferrerUrl) || (window.location.origin + "/");
+      const sep = trimmed.indexOf("?") === -1 ? "?" : "&";
+      return trimmed + sep + "gd_sdk_referrer_url=" + encodeURIComponent(ref);
+    }
+    return trimmed;
+  }
+
+  function extractItems(payload) {
+    if (Array.isArray(payload)) return payload;
+    if (!payload || typeof payload !== "object") return [];
+    if (Array.isArray(payload.games)) return payload.games;
+    if (Array.isArray(payload.items)) return payload.items;
+    if (Array.isArray(payload.data)) return payload.data;
+    if (Array.isArray(payload.result)) return payload.result;
+    return [];
+  }
+
+  function detectProvider(item, hintProvider) {
+    if (hintProvider) return String(hintProvider);
+    if (item.provider) return String(item.provider);
+    const u = String(item.embedUrl || item.url || item.Url || "");
+    if (/gamedistribution\.com/i.test(u)) return "GameDistribution";
+    if (/gamemonetize\.com/i.test(u)) return "GameMonetize";
+    if (/gamepix\.com/i.test(u)) return "GamePix";
+    if (/famobi\.com/i.test(u)) return "Famobi";
+    return "Partner HTML5";
+  }
+
+  function normalizeExternalItem(item, hintProvider) {
+    if (!item || typeof item !== "object") return null;
+    const rawUrl = item.embedUrl || item.url || item.Url || "";
+    const provider = detectProvider(item, hintProvider);
+    const safeUrl = finalizeEmbedUrl(rawUrl, provider);
+    if (!safeUrl) return null;
+    const title = String(item.title || item.Title || item.name || item.id || "").trim();
+    if (!title) return null;
+    const rawId = item.id || item.md5 || item.namespace || slugify(title);
+    const pKey = slugify(provider).slice(0, 6);
+    const id = String(item.id && /^[a-z0-9-]+$/i.test(String(item.id)) && !/^\d+$/.test(String(item.id)) ? item.id : (pKey + "-" + rawId));
+    if (GAMES.some(function (g) { return g.id === id; })) return null;
+
+    const rawCat = Array.isArray(item.categories) ? item.categories.join(" ") : (Array.isArray(item.Genres) ? item.Genres.join(" ") : (item.category || item.Category || ""));
+    const rawTags = Array.isArray(item.tags) ? item.tags.join(" ") : (Array.isArray(item.Tags) ? item.Tags.join(" ") : (item.tags || item.Tags || ""));
+    const validSlugs = CATEGORIES.map(function (c) { return c.slug; });
+    const cats = Array.isArray(item.categories) && item.categories.length && item.categories.every(function (c) { return validSlugs.indexOf(c) !== -1; })
+      ? item.categories
+      : mapCategories(rawCat, rawTags, title);
+    const primary = item.primaryCategory && validSlugs.indexOf(item.primaryCategory) !== -1 ? item.primaryCategory : cats[0];
+    const thumb = extractThumb(item);
+    const fallback = buildCover(primary === "araba" ? "otoyol-yarisi" : primary === "spor" ? "altin-penalti" : primary === "kiz" ? "stil-atolyesi" : primary === "bulmaca" ? "sayi-2048" : "asteroid-pulse", "square");
+    const w = Number(item.width || item.Width || 0);
+    const h = Number(item.height || item.Height || 0);
+    const desc = String(item.descTr || item.descEn || item.description || item.Description || "").trim();
+    const ctrl = String(item.controlsTr || item.controlsEn || item.instructions || "Fare, klavye veya dokunmatik ile oynanır.").trim();
+    const rk = Number(item.rkScore || 0);
+    const slugBase = slugify(item.slug || title);
+    const slug = GAMES.some(function (g) { return g.slug === slugBase; }) ? (slugBase + "-" + slugify(id).slice(-5)) : slugBase;
+
+    return {
+      id: id,
+      slug: slug,
+      title: title,
+      engine: "iframe",
+      provider: provider,
+      isExternal: true,
+      embedUrl: safeUrl,
+      aspectRatio: item.aspectRatio || (w > 0 && h > 0 ? (w + " / " + h) : "16 / 10"),
+      primaryCategory: primary,
+      categories: cats,
+      collections: Array.isArray(item.collections) && item.collections.length ? item.collections : ["new", "recommended"],
+      featured: Boolean(item.featured),
+      descTr: desc || (provider + " lisanslı HTML5 tarayıcı oyunu."),
+      descEn: String(item.descEn || item.description || item.Description || (provider + " licensed HTML5 browser game.")),
+      controlsTr: ctrl,
+      controlsEn: String(item.controlsEn || item.instructions || "Played with mouse, keyboard, or touch."),
+      releaseDate: String(item.releaseDate || item.date_published || "2026-12-21").slice(0, 10),
+      basePlays: Number(item.basePlays || (rk > 0 ? Math.round(rk * 15000) : 1200)),
+      baseLikes: Number(item.baseLikes || 88),
+      baseDislikes: Number(item.baseDislikes || 12),
+      ageRating: String(item.ageRating || "6+"),
+      thumbSquare: thumb || fallback,
+      thumbWide: thumb || fallback,
+      thumbHero: thumb || fallback,
+      fallbackThumb: fallback
+    };
+  }
+
   window.GLG_CATALOG = {
     CATEGORIES: CATEGORIES,
     COLLECTIONS: COLLECTIONS,
@@ -289,40 +443,49 @@
     getGame: function (slug) {
       return GAMES.find(function (g) { return g.slug === slug || g.id === slug; }) || null;
     },
-    registerExternalGames: function (extList) {
-      if (!Array.isArray(extList)) return 0;
+    buildCover: buildCover,
+    registerLocalGames: function (localList) {
+      if (!Array.isArray(localList)) return 0;
+      let added = 0;
+      localList.forEach(function (item) {
+        if (!item || !item.id || !item.localUrl) return;
+        if (GAMES.some(function (g) { return g.id === item.id; })) return;
+        const g = Object.assign({
+          engine: "local-iframe",
+          provider: item.provider || "MIT Open Source",
+          license: item.license || "MIT",
+          primaryCategory: "efsaneler",
+          categories: ["efsaneler", "arcade"],
+          collections: ["legends", "recommended"],
+          featured: false,
+          aspectRatio: "4 / 3",
+          releaseDate: "2026-12-21",
+          basePlays: 14000,
+          baseLikes: 920,
+          baseDislikes: 75,
+          ageRating: "6+"
+        }, item);
+        const covId = g.coverKey || g.id;
+        g.thumbSquare = g.thumbSquare || buildCover(covId, "square");
+        g.thumbWide = g.thumbWide || buildCover(covId, "wide");
+        g.thumbHero = g.thumbHero || buildCover(covId, "hero");
+        g.fallbackThumb = g.thumbSquare;
+        // MIT yerel oyunları vitrinde en öne yerleştir
+        GAMES.unshift(g);
+        added++;
+      });
+      return added;
+    },
+    registerExternalGames: function (payload, hintProvider) {
+      const extList = extractItems(payload);
+      if (!extList.length) return 0;
       let added = 0;
       extList.forEach(function (item) {
-        if (!item || !item.id || !item.embedUrl) return;
-        if (GAMES.some(function (g) { return g.id === item.id; })) return;
-        const safeUrl = /^https:\/\//i.test(item.embedUrl) ? item.embedUrl : "";
-        if (!safeUrl) return;
-        const normalized = {
-          id: String(item.id),
-          slug: String(item.slug || item.id),
-          title: String(item.title || item.id),
-          engine: "iframe",
-          provider: String(item.provider || "Licensed Partner"),
-          embedUrl: safeUrl,
-          primaryCategory: String(item.primaryCategory || "macera"),
-          categories: Array.isArray(item.categories) && item.categories.length ? item.categories : ["macera"],
-          collections: Array.isArray(item.collections) ? item.collections : ["new"],
-          featured: Boolean(item.featured),
-          descTr: String(item.descTr || item.descEn || ""),
-          descEn: String(item.descEn || item.descTr || ""),
-          controlsTr: String(item.controlsTr || "Fare veya klavye ile oynanır."),
-          controlsEn: String(item.controlsEn || "Played with mouse or keyboard."),
-          releaseDate: String(item.releaseDate || "2026-12-21"),
-          basePlays: Number(item.basePlays || 0),
-          baseLikes: Number(item.baseLikes || 1),
-          baseDislikes: Number(item.baseDislikes || 0),
-          ageRating: String(item.ageRating || "6+"),
-          thumbSquare: item.thumbnailUrl && /^https:\/\//i.test(item.thumbnailUrl) ? item.thumbnailUrl : buildCover("asteroid-pulse", "square"),
-          thumbWide: item.thumbnailUrl && /^https:\/\//i.test(item.thumbnailUrl) ? item.thumbnailUrl : buildCover("asteroid-pulse", "wide"),
-          thumbHero: item.thumbnailUrl && /^https:\/\//i.test(item.thumbnailUrl) ? item.thumbnailUrl : buildCover("asteroid-pulse", "hero")
-        };
-        GAMES.push(normalized);
-        added++;
+        const norm = normalizeExternalItem(item, hintProvider);
+        if (norm) {
+          GAMES.push(norm);
+          added++;
+        }
       });
       return added;
     }

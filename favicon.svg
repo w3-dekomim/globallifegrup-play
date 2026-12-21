@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="gp-bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0b0618"/>
+      <stop offset="100%" stop-color="#190a2e"/>
+    </linearGradient>
+    <linearGradient id="gp-neon" x1="10" y1="12" x2="54" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="50%" stop-color="#a855f7"/>
+      <stop offset="100%" stop-color="#f43f5e"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#gp-bg)"/>
+  <rect x="2" y="2" width="60" height="60" rx="14" stroke="url(#gp-neon)" stroke-width="2" stroke-opacity="0.65"/>
+  <path d="M18 24C14.5 24 12 27.2 12 31.5V39C12 43.2 15.2 46 18.8 46C21.2 46 23 44.5 24.8 42H39.2C41 44.5 42.8 46 45.2 46C48.8 46 52 43.2 52 39V31.5C52 27.2 49.5 24 46 24H18Z" stroke="url(#gp-neon)" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M22 30V38M18 34H26" stroke="#22d3ee" stroke-width="2.6" stroke-linecap="round"/>
+  <circle cx="41" cy="32" r="2.2" fill="#f43f5e"/>
+  <circle cx="45.5" cy="36" r="2.2" fill="#facc15"/>
+</svg>

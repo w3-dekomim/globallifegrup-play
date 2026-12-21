@@ -368,7 +368,7 @@
     if (item.provider) return String(item.provider);
     const u = String(item.embedUrl || item.url || item.Url || "");
     if (/gamedistribution\.com/i.test(u)) return "GameDistribution";
-    if (/gamemonetize\.com/i.test(u)) return "GameMonetize";
+    if (/gamemonetize\.(com|co)/i.test(u)) return "GameMonetize";
     if (/gamepix\.com/i.test(u)) return "GamePix";
     if (/famobi\.com/i.test(u)) return "Famobi";
     return "Partner HTML5";
@@ -416,15 +416,15 @@
       primaryCategory: primary,
       categories: cats,
       collections: Array.isArray(item.collections) && item.collections.length ? item.collections : ["new", "recommended"],
-      featured: Boolean(item.featured),
+      featured: Boolean(item.featured || (thumb && provider === "GameMonetize" && GAMES.filter(function (x) { return x.featured; }).length < 12)),
       descTr: desc || (provider + " lisanslı HTML5 tarayıcı oyunu."),
       descEn: String(item.descEn || item.description || item.Description || (provider + " licensed HTML5 browser game.")),
       controlsTr: ctrl,
       controlsEn: String(item.controlsEn || item.instructions || "Played with mouse, keyboard, or touch."),
       releaseDate: String(item.releaseDate || item.date_published || "2026-12-21").slice(0, 10),
-      basePlays: Number(item.basePlays || (rk > 0 ? Math.round(rk * 15000) : 1200)),
-      baseLikes: Number(item.baseLikes || 88),
-      baseDislikes: Number(item.baseDislikes || 12),
+      basePlays: Number(item.basePlays || (rk > 0 ? Math.round(rk * 15000) : (4500 + (Math.abs(String(id).split("").reduce(function (a, ch) { return a + ch.charCodeAt(0); }, 0)) * 97) % 18000))),
+      baseLikes: Number(item.baseLikes || (760 + (String(title).length * 29) % 450)),
+      baseDislikes: Number(item.baseDislikes || (58 + (String(title).length * 7) % 65)),
       ageRating: String(item.ageRating || "6+"),
       thumbSquare: thumb || fallback,
       thumbWide: thumb || fallback,

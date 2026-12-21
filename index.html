@@ -6,8 +6,8 @@
   <meta name="description" content="Global Life Play — Kurulumsuz, reklamsız, 20 özgün HTML5 oyun içeren ücretsiz çevrimiçi oyun portalı (globallifegrup.web3). Ateş ve Buz, Otoyol Yarışı, Altın Penaltı, 2048, Blok Kule, Stil Atölyesi ve daha fazlasını hemen oyna.">
   <meta name="theme-color" content="#69b5ea">
   <title>GLOBAL LIFE PLAY — Ücretsiz Online Oyunlar Oyna</title>
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=2.1.0">
-  <link rel="stylesheet" href="./styles.css?v=2.1.0">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=2.2.1">
+  <link rel="stylesheet" href="./styles.css?v=2.2.1">
 </head>
 <body>
   <header class="site-banner">
@@ -189,6 +189,7 @@
           <button type="button" class="act-icon" id="play-pause-btn" title="Duraklat">⏸</button>
           <button type="button" class="act-icon" id="play-restart-btn" title="Yeniden başlat">↻</button>
           <button type="button" class="act-icon" id="play-share-btn" title="Paylaş">🔗</button>
+          <a class="act-icon" id="play-ext-btn" target="_blank" rel="noopener" title="Yeni sekmede aç" hidden>↗</a>
           <button type="button" class="act-icon" id="play-fs-btn" title="Tam ekran">⛶</button>
         </div>
       </div>
@@ -302,7 +303,7 @@
       </div>
       <div class="footer-bottom">
         <span>2026 <strong>Global Life Play</strong> · Global Life Grup · <span id="updated-at">21 Aralık 2026</span></span>
-        <span id="version-tag">v2.1.0 · 24 HTML5 Oyun</span>
+        <span id="version-tag">v2.2.1 · 24+ HTML5 Oyun</span>
       </div>
     </div>
   </footer>
@@ -328,7 +329,7 @@
       <hr style="border:0;border-top:1px solid var(--border);margin:12px 0;">
       <p style="font-size:0.78rem;color:var(--muted);margin:0 0 8px;" id="partner-note"></p>
       <div class="feed-box">
-        <input id="custom-feed-input" type="url" placeholder="https://gamemonetize.com/rssfeed.php?format=json&..." style="width:100%;">
+        <input id="custom-feed-input" type="url" placeholder="https://gamemonetize.com/feed.php?format=0&num=100&page=1" style="width:100%;">
         <div style="display:flex;gap:6px;margin-top:6px;">
           <button type="button" class="mini-pill-btn is-on" id="load-feed-btn" data-i18n="loadFeedBtn">Katalog Bağla</button>
           <button type="button" class="mini-pill-btn" id="clear-feed-btn" data-i18n="clearFeedBtn">Temizle</button>
@@ -339,14 +340,14 @@
     </div>
   </div>
 
-  <script src="./config.js?v=2.1.0"></script>
-  <script src="./catalog.js?v=2.1.0"></script>
-  <script src="./games.js?v=2.1.0"></script>
-  <script src="./games-arcade.js?v=2.1.0"></script>
-  <script src="./games-puzzle.js?v=2.1.0"></script>
-  <script src="./games-multi.js?v=2.1.0"></script>
-  <script src="./games-creative.js?v=2.1.0"></script>
-  <script src="./games-mit.js?v=2.1.0"></script>
-  <script src="./app.js?v=2.1.0"></script>
+  <script src="./config.js?v=2.2.1"></script>
+  <script src="./catalog.js?v=2.2.1"></script>
+  <script src="./games.js?v=2.2.1"></script>
+  <script src="./games-arcade.js?v=2.2.1"></script>
+  <script src="./games-puzzle.js?v=2.2.1"></script>
+  <script src="./games-multi.js?v=2.2.1"></script>
+  <script src="./games-creative.js?v=2.2.1"></script>
+  <script src="./games-mit.js?v=2.2.1"></script>
+  <script src="./app.js?v=2.2.1"></script>
 </body>
 </html>

@@ -14,7 +14,7 @@
       navFavs: "Favoriler", moreBtn: "Daha ⌄", searchPh: "Oyun ara...", allCatsBtn: "Tüm Kategoriler",
       recentLabel: "Son Oynananlar ›", legendsTitle: "Efsaneler Köşesi", legendsSub: "Çocukluğa Dönüş",
       seeAll: "Tümünü Gör →", secRec: "Önerilen Oyunlar", secPop: "En Popüler Oyunlar",
-      secNew: "Yeni Oyunlar", secKids: "Çocuk & Yaratıcı Oyunlar", statsBtn: "İstatistikler",
+      secNew: "Yeni Oyunlar", secKids: "Çocuk & Yaratıcı Oyunlar", secAction: "Aksiyon, Yarış & Macera", statsBtn: "İstatistikler",
       sideTop: "Çok Oynanan, Çok Sevilen", sideLogic: "Zeka & Kelime", sideTwo: "İki Kişilik",
       faqTitle: "Sıkça Sorulan Sorular", sortPop: "En çok oynanan", sortNew: "En yeni",
       sortRated: "En yüksek puanlı", playAgain: "Tekrar Oyna ▶", ctrlHeading: "🎮 Kontroller",
@@ -35,7 +35,7 @@
       navFavs: "Favorites", moreBtn: "More ⌄", searchPh: "Search games...", allCatsBtn: "All Categories",
       recentLabel: "Recently Played ›", legendsTitle: "Legends Corner", legendsSub: "Classic Throwbacks",
       seeAll: "See All →", secRec: "Featured Picks", secPop: "Most Popular",
-      secNew: "New Games", secKids: "Kids & Creative", statsBtn: "Stats",
+      secNew: "New Games", secKids: "Kids & Creative", secAction: "Action, Racing & Adventure", statsBtn: "Stats",
       sideTop: "Top Played & Loved", sideLogic: "Logic & Words", sideTwo: "2 Player",
       faqTitle: "Frequently Asked Questions", sortPop: "Most played", sortNew: "Newest",
       sortRated: "Highest rated", playAgain: "Play Again ▶", ctrlHeading: "🎮 Controls",
@@ -204,9 +204,11 @@
       bindGameButtons(el);
     };
     fill("grid-rec", extFirst(CAT.GAMES.filter(g => g.collections.includes("recommended"))).slice(0, 8), t("secRec"));
-    fill("grid-pop", extFirst(CAT.GAMES).slice(0, 8), t("secPop"));
-    fill("grid-new", extFirst(CAT.GAMES.filter(g => g.collections.includes("new"))).slice(0, 8), t("secNew"));
+    fill("grid-pop", extFirst(CAT.GAMES).slice(8, 16), t("secPop"));
+    fill("grid-new", extFirst(CAT.GAMES.filter(g => g.collections.includes("new"))).slice(16, 24), t("secNew"));
     fill("grid-kids", extFirst(CAT.GAMES.filter(g => g.categories.includes("cocuk") || g.categories.includes("cozy") || g.categories.includes("boyama"))).slice(0, 12), catName(CAT.getCategory("cocuk")));
+    const actEl = document.getElementById("grid-action");
+    if (actEl) fill("grid-action", extFirst(CAT.GAMES.filter(g => g.categories.includes("aksiyon") || g.categories.includes("yaris") || g.categories.includes("macera"))).slice(0, 12), catName(CAT.getCategory("aksiyon")));
 
     const sideFill = function (elId, list, showRank) {
       const el = document.getElementById(elId);
@@ -227,7 +229,7 @@
     const c5 = document.getElementById("compact-5");
     c5.innerHTML = cols.map(function (col) {
       const cat = CAT.getCategory(col.slug);
-      const games = extFirst(CAT.GAMES.filter(g => g.categories.includes(col.slug))).slice(0, 5);
+      const games = extFirst(CAT.GAMES.filter(g => g.categories.includes(col.slug))).slice(0, 6);
       return `<div class="panel-card">
         <div class="panel-head-bar ${col.cls}"><h3>${col.icon} ${catName(cat)}</h3></div>
         <div class="compact-col-list">${games.map(g => `<button type="button" class="compact-row" data-open-game="${g.slug}"><img src="${g.thumbSquare}" alt="${g.title}"><span>${g.title}</span></button>`).join("")}</div>
@@ -403,7 +405,7 @@
     updateFavButton();
     updateVoteButtons();
 
-    const rel = CAT.GAMES.filter(x => x.id !== g.id && x.categories.some(c => g.categories.includes(c))).slice(0, 10);
+    const rel = extFirst(CAT.GAMES.filter(x => x.id !== g.id && x.categories.some(c => g.categories.includes(c)))).slice(0, 10);
     const rg = document.getElementById("related-grid");
     rg.innerHTML = rel.map(x => cardHtml(x)).join("");
     bindGameButtons(rg);
@@ -554,7 +556,7 @@
     document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.setAttribute("placeholder", t(el.getAttribute("data-i18n-ph"))); });
     document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("is-active", b.getAttribute("data-lang") === state.lang));
     document.getElementById("updated-at").textContent = state.lang === "en" ? CFG.updatedAtEn : CFG.updatedAtTr;
-    document.getElementById("version-tag").textContent = `${CFG.version || "v2.2.1"} · ${CAT.GAMES.length} ${state.lang === "en" ? "HTML5 Games" : "HTML5 Oyun (Canlı Katalog)"}`;
+    document.getElementById("version-tag").textContent = `${CFG.version || "v2.3.0"} · ${CAT.GAMES.length.toLocaleString(state.lang === "en" ? "en-US" : "tr-TR")} ${state.lang === "en" ? "HTML5 Games" : "HTML5 Oyun (Canlı Katalog)"}`;
     document.getElementById("partner-note").textContent = state.lang === "en"
       ? "Multi-Provider Feed Ready: Paste an approved GameDistribution, GameMonetize, or GamePix JSON URL below (or configure externalFeeds in config.js)."
       : "Çoklu Yayıncı Kataloğu Hazır: Onaylı GameDistribution, GameMonetize veya GamePix JSON adresini aşağıdan test edebilir ya da config.js → externalFeeds alanına kalıcı ekleyebilirsiniz.";
@@ -683,35 +685,19 @@
   const host = window.location.hostname.toLowerCase();
   document.getElementById("footer-mode").textContent = host.includes("ipfs") ? "IPFS · GATEWAY" : host.endsWith(".web3") ? "WEB3 · POLYGON" : "HTTPS · EDGE (" + host + ")";
 
-  let gmNextPage = Number(CFG.gmNextPageStart || 2);
-  const GM_CACHE_KEY = "glg_play_gm_cache_v221";
-  const GM_CACHE_TTL = Math.max(1, Number(CFG.gmCacheHours || 6)) * 3600 * 1000;
+  let gmNextPage = Number(CFG.gmNextPageStart || 4);
   function refreshMetaLabels() {
-    document.getElementById("version-tag").textContent = `${CFG.version || "v2.2.1"} · ${CAT.GAMES.length} ${state.lang === "en" ? "HTML5 Games" : "HTML5 Oyun (Canlı Katalog)"}`;
+    document.getElementById("version-tag").textContent = `${CFG.version || "v2.3.0"} · ${CAT.GAMES.length.toLocaleString(state.lang === "en" ? "en-US" : "tr-TR")} ${state.lang === "en" ? "HTML5 Games" : "HTML5 Oyun (Canlı Katalog)"}`;
   }
   function safeSoftRefresh() {
     refreshMetaLabels();
     if (!document.getElementById("view-home").hidden) renderHome();
-    else if (!document.getElementById("view-list").hidden && !document.getElementById("dir-grid").hidden) route();
+    else if (!document.getElementById("view-list").hidden) route();
   }
 
   const FEED_KEY = "glg_play_custom_feed_v21";
   const feedInput = document.getElementById("custom-feed-input");
   const feedMsg = document.getElementById("feed-status-msg");
-
-  function saveFeedCache(items) {
-    try {
-      const compact = items.slice(0, 600).map(function (x) {
-        return {
-          id: x.id, title: x.title, description: (x.description || "").slice(0, 260),
-          instructions: (x.instructions || "").slice(0, 180),
-          url: x.url || x.embedUrl, thumb: x.thumb || x.thumbnailUrl,
-          category: x.category, tags: x.tags, width: x.width, height: x.height
-        };
-      });
-      window.localStorage.setItem(GM_CACHE_KEY, JSON.stringify({ ts: Date.now(), items: compact }));
-    } catch (_e) {}
-  }
 
   async function fetchFeedSource(srcUrl, providerHint, silent) {
     if (!srcUrl || (!/^https:\/\//i.test(srcUrl) && !srcUrl.startsWith("./"))) {
@@ -719,13 +705,10 @@
       return 0;
     }
     try {
-      const res = await fetch(srcUrl, { cache: "no-store" });
+      const res = await fetch(srcUrl, { cache: srcUrl.startsWith("./") ? "default" : "no-store" });
       if (!res.ok) throw new Error("HTTP " + res.status);
       const data = await res.json();
       const added = CAT.registerExternalGames(data, providerHint);
-      if (providerHint === "GameMonetize" && srcUrl.includes("page=1") && Array.isArray(data) && data.length) {
-        saveFeedCache(data);
-      }
       if (!silent && feedMsg) {
         feedMsg.textContent = added > 0
           ? (state.lang === "en" ? `Loaded ${added} games! Total: ${CAT.GAMES.length}` : `${added} yeni oyun eklendi! Toplam: ${CAT.GAMES.length}`)
@@ -739,17 +722,6 @@
   }
 
   async function maybeLoadExternalFeeds() {
-    // Önce 6 saatlik localStorage önbelleğine bak (0ms açılış, sıfır 429)
-    try {
-      const cached = JSON.parse(window.localStorage.getItem(GM_CACHE_KEY) || "null");
-      if (cached && Array.isArray(cached.items) && (Date.now() - cached.ts) < GM_CACHE_TTL) {
-        const cAdded = CAT.registerExternalGames(cached.items, "GameMonetize");
-        if (cAdded > 0) {
-          safeSoftRefresh();
-          return;
-        }
-      }
-    } catch (_e) {}
     if (Array.isArray(CFG.externalFeeds)) {
       for (const entry of CFG.externalFeeds) {
         if (!entry) continue;

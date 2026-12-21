@@ -1,0 +1,26 @@
+{
+  "_comment": "Onaylı HTML5 yayıncı hesabı (GameDistribution / Famobi vb.) açtığınızda bu dosyayı kopyalayıp external-feed.json olarak kaydedin ve config.js içinde externalFeedUrl değerini './external-feed.json' yapın.",
+  "games": [
+    {
+      "id": "gd-ornek-oyun",
+      "slug": "ornek-lisansli-oyun",
+      "title": "Örnek Lisanslı HTML5 Oyun",
+      "engine": "iframe",
+      "provider": "GameDistribution",
+      "embedUrl": "https://html5.gamedistribution.com/BURAYA_ONAYLI_OYUN_ID/",
+      "thumbnailUrl": "",
+      "primaryCategory": "macera",
+      "categories": ["macera", "arcade"],
+      "collections": ["new"],
+      "aspectRatio": "16/10",
+      "descTr": "GameDistribution yayıncı hesabınızdan alınan yasal embed oyun açıklaması.",
+      "descEn": "Licensed embed game description from your approved GameDistribution publisher account.",
+      "controlsTr": "Fare veya klavye ile oynanır.",
+      "controlsEn": "Played with mouse or keyboard.",
+      "releaseDate": "2026-12-21",
+      "basePlays": 0,
+      "baseLikes": 1,
+      "baseDislikes": 0
+    }
+  ]
+}

@@ -1,606 +1,617 @@
-// Global Life Play — Platform Yöneticisi (TR/EN, Skorlar, Başarımlar, Arena, Web3)
+// Global Life Play — KralOyun Tarzı Portal Yönlendirici, Arama, Oylama & Web3
 (function () {
   "use strict";
 
-  const cfg = window.GLG_PLAY_CONFIG || {};
-  const GAMES = window.GLG_GAMES;
-  const STORAGE_KEY = "glg_play_state_v1";
+  const CFG = window.GLG_PLAY_CONFIG || {};
+  const CAT = window.GLG_CATALOG;
+  const ENG = window.GLG_ENGINES;
+  const KEY = "glg_play_portal_v2";
 
   const I18N = {
     tr: {
-      pageTitle: "GLOBAL LIFE PLAY — Web3 Arcade & Oyun Platformu",
-      navGames: "Oyunlar",
-      navLeaderboard: "Skor & Rozetler",
-      navWeb3: "Web3 Ağı",
-      walletConnect: "Web3 Cüzdan",
-      heroBadge: "KURULUMSUZ · 60 FPS · MERKEZİYETSİZ OYUN ARENASI",
-      heroTitle: "Tarayıcıda Anında Oyna. Skorunu Zirveye Taşı.",
-      heroCopy: "Global Life Play; sıfır indirme, sıfır reklam ve yüksek akıcılıkla çalışan yeni nesil Web3 tarayıcı oyun platformudur. 4 özgün arcade oyununu klavye, fare veya telefon ekranıyla hemen başlat.",
-      heroPlayNow: "Neon Drift’i Hemen Oyna",
-      heroBrowse: "Tüm Oyunları Gör (4)",
-      statGames: "Oynanabilir Oyun",
-      statFps: "Canvas & WebAudio",
-      statPlays: "Oturum Oyunu",
-      playShort: "OYNA ▶",
-      catTag: "OYUN KÜTÜPHANESİ",
-      catTitle: "Seç, Tıkla ve Saniyeler İçinde Oyna",
-      fAll: "Tümü",
-      fAction: "Aksiyon",
-      fArcade: "Arcade",
-      fStrategy: "Strateji",
-      searchPh: "Oyun ara...",
-      gArcade: "ARCADE",
-      gAction: "AKSİYON",
-      gStrategy: "STRATEJİ",
-      bestLabel: "REKOR:",
-      g1Desc: "Siber otoyolda hızlanan lazer engellerden kaç, enerji çekirdeklerini topla ve hız çarpanını katla.",
-      g2Desc: "Dalga dalga yaklaşan siber göktaşlarını plazma atışlarıyla parçala, kalkanını koru ve dalga rekoru kır.",
-      g3Desc: "Çok katmanlı neon enerji bloklarını hassas açı fiziğiyle parçala, kombo zinciri kur ve seviye atla.",
-      g4Desc: "Işık dizilerini saniyeler içinde ezberle, 3×3 siber matriste hatasız tekrarla ve seri XP bonusu kazan.",
-      ctrlArrows: "← → / A D / Dokunmatik",
-      ctrlShoot: "← → + Boşluk / Otomatik Ateş",
-      ctrlPaddle: "Fare / ← → / Dokunmatik",
-      ctrlClick: "Tıklama / Dokunmatik / 1–9",
-      playNow: "Şimdi Oyna ▶",
-      profTag: "OYUNCU PROFİLİ",
-      profTitle: "Profil, Skorlar ve Rütbe",
-      playerNick: "Oyuncu Adı",
-      saveBtn: "Kaydet",
-      savedBtn: "Kaydedildi",
-      achTag: "BAŞARIMLAR",
-      achTitle: "Açılan Rozetler",
-      ach1T: "İlk Adım",
-      ach1D: "Herhangi bir oyunda ilk skorunu kaydet.",
-      ach2T: "Siber Hız",
-      ach2D: "Tek oyunda 500+ puana ulaş.",
-      ach3T: "Çok Yönlü Oyuncu",
-      ach3D: "Platformdaki 4 oyunun tamamını dene.",
-      ach4T: "Web3 Kimliği",
-      ach4D: "Cüzdan doğrulamasını tamamla veya 1.500 XP'ye ulaş.",
-      w3Title: "Merkeziyetsiz ve Kalıcı Oyun Platformu",
-      w3Domain: "Süresiz Web3 Adresi",
-      w3Chain: "Ağ & Sahip Adresi",
-      w3Node: "Aktif Erişim Modu",
-      footerTag: "Sıfır Reklam · Sıfır Harici CDN · 60 FPS",
-      hudScore: "SKOR",
-      hudBest: "REKOR",
-      hudLevel: "SEVİYE",
-      btnPause: "Duraklat",
-      btnResume: "Devam Et",
-      btnRestart: "Yeniden",
-      btnPlayAgain: "Tekrar Oyna ▶",
-      gameOver: "OYUN BİTTİ",
-      paused: "DURAKLATILDI",
-      scoreMsg: "Skorun: ",
-      xpEarned: " | Kazanılan XP: +",
-      tipDrift: "Kontroller: ← / → veya A / D (mobilde sürükle veya ok tuşları)",
-      tipPulse: "Kontroller: ← / → hareket · Otomatik plazma ateşi + Boşluk hızlandırma",
-      tipBreaker: "Kontroller: Fareyi hareket ettir veya ← / → tuşlarını kullan",
-      tipMemory: "Kontroller: Yanan kareleri sırasıyla tıkla veya 1–9 tuşlarına bas",
-      memWatch: "Diziyi izle...",
-      memTurn: "Sıra sende! Diziyi tekrarla.",
-      memGreat: "Harika! Yeni seviye hazırlanıyor...",
-      walletMissing: "Tarayıcıda Rabby/MetaMask algılanmadı — misafir profilinle tüm oyunları sınırsız oynayabilirsin.",
-      walletConnected: "Web3 Cüzdan bağlandı (salt-okunur): "
+      pageTitle: "GLOBAL LIFE PLAY — Ücretsiz Online Oyunlar Oyna",
+      tagline: "ÜCRETSİZ ONLİNE OYUNLAR OYNA",
+      navFavs: "Favoriler", moreBtn: "Daha ⌄", searchPh: "Oyun ara...", allCatsBtn: "Tüm Kategoriler",
+      recentLabel: "Son Oynananlar ›", legendsTitle: "Efsaneler Köşesi", legendsSub: "Çocukluğa Dönüş",
+      seeAll: "Tümünü Gör →", secRec: "Önerilen Oyunlar", secPop: "En Popüler Oyunlar",
+      secNew: "Yeni Oyunlar", secKids: "Çocuk & Yaratıcı Oyunlar", statsBtn: "İstatistikler",
+      sideTop: "Çok Oynanan, Çok Sevilen", sideLogic: "Zeka & Kelime", sideTwo: "İki Kişilik",
+      faqTitle: "Sıkça Sorulan Sorular", sortPop: "En çok oynanan", sortNew: "En yeni",
+      sortRated: "En yüksek puanlı", playAgain: "Tekrar Oyna ▶", ctrlHeading: "🎮 Kontroller",
+      quickRelated: "⚡ Hızlı Oyun Geçişi", adFreeNote: "Reklamsız ve kurulumsuz çalışır.",
+      ratePrompt: "Bu oyunu oyla:", r0: "Sıkıcı", r1: "Fena değil", r2: "Harika!", r3: "Mükemmel!",
+      relatedTitle: "Benzer Oyunlar", aboutGame: "Bu oyun hakkında", randomBtn: "RASTGELE OYUN",
+      topBtn: "YUKARI ÇIK", footerDesc: "Kısa molalar için reklamsız, kurulumsuz ücretsiz Web3 oyun portalı.",
+      fPop: "POPÜLER", fCats: "KATEGORİLER", fUser: "OYUNCU", fWeb3: "PLATFORM",
+      allGames: "Tüm Oyunlar", profileMenu: "Profil & Skorlar", partnerFeed: "Yayıncı API (JSON)",
+      saveBtn: "Kaydet", walletConnect: "Web3 Cüzdan Bağla (Opsiyonel)", featuredBadge: "★ Öne Çıkan Oyun",
+      playNow: "Oyna ▶", playsWord: "x oynandı", gameOver: "OYUN BİTTİ", paused: "DURAKLATILDI",
+      scoreWord: "Skorun: ", xpWord: " | Kazanılan XP: +"
     },
     en: {
-      pageTitle: "GLOBAL LIFE PLAY — Web3 Arcade & Gaming Platform",
-      navGames: "Games",
-      navLeaderboard: "Scores & Badges",
-      navWeb3: "Web3 Network",
-      walletConnect: "Web3 Wallet",
-      heroBadge: "NO INSTALL · 60 FPS · DECENTRALIZED GAME ARENA",
-      heroTitle: "Play Instantly in Browser. Climb the Leaderboard.",
-      heroCopy: "Global Life Play is a zero-download, ad-free Web3 browser gaming platform running at silky 60 FPS. Launch 4 original arcade games instantly on keyboard, mouse, or touch.",
-      heroPlayNow: "Play Neon Drift Now",
-      heroBrowse: "Browse All Games (4)",
-      statGames: "Playable Games",
-      statFps: "Canvas & WebAudio",
-      statPlays: "Session Plays",
-      playShort: "PLAY ▶",
-      catTag: "GAME LIBRARY",
-      catTitle: "Pick, Click & Play in Seconds",
-      fAll: "All",
-      fAction: "Action",
-      fArcade: "Arcade",
-      fStrategy: "Strategy",
-      searchPh: "Search games...",
-      gArcade: "ARCADE",
-      gAction: "ACTION",
-      gStrategy: "STRATEGY",
-      bestLabel: "BEST:",
-      g1Desc: "Dodge accelerating laser barriers on a cyber highway, collect energy cores, and rack up high-speed multipliers.",
-      g2Desc: "Blast incoming waves of cyber asteroids with plasma cannons, protect your shields, and beat wave records.",
-      g3Desc: "Smash multi-layered neon energy bricks with precision paddle angles, chain combos, and advance waves.",
-      g4Desc: "Memorize glowing light patterns in seconds, repeat them flawlessly on the 3×3 cyber matrix, and farm streak XP.",
-      ctrlArrows: "← → / A D / Touch",
-      ctrlShoot: "← → + Space / Auto-Fire",
-      ctrlPaddle: "Mouse / ← → / Touch",
-      ctrlClick: "Click / Touch / Keys 1–9",
-      playNow: "Play Now ▶",
-      profTag: "PLAYER PROFILE",
-      profTitle: "Profile, High Scores & Rank",
-      playerNick: "Player Handle",
-      saveBtn: "Save",
-      savedBtn: "Saved",
-      achTag: "ACHIEVEMENTS",
-      achTitle: "Unlocked Badges",
-      ach1T: "First Launch",
-      ach1D: "Record your very first score in any game.",
-      ach2T: "Hyper Velocity",
-      ach2D: "Reach 500+ points in a single run.",
-      ach3T: "All-Rounder",
-      ach3D: "Try all 4 playable games on the platform.",
-      ach4T: "Web3 Identity",
-      ach4D: "Verify a Web3 wallet or reach 1,500 XP.",
-      w3Title: "Decentralized & Perpetual Gaming Platform",
-      w3Domain: "Perpetual Web3 Domain",
-      w3Chain: "Network & Owner Address",
-      w3Node: "Active Access Mode",
-      footerTag: "Zero Ads · Zero External CDN · 60 FPS",
-      hudScore: "SCORE",
-      hudBest: "BEST",
-      hudLevel: "LEVEL",
-      btnPause: "Pause",
-      btnResume: "Resume",
-      btnRestart: "Restart",
-      btnPlayAgain: "Play Again ▶",
-      gameOver: "GAME OVER",
-      paused: "PAUSED",
-      scoreMsg: "Score: ",
-      xpEarned: " | XP Earned: +",
-      tipDrift: "Controls: ← / → or A / D (drag or use touch arrows on mobile)",
-      tipPulse: "Controls: ← / → to steer · Auto plasma fire + Space boost",
-      tipBreaker: "Controls: Move mouse or use ← / → keys",
-      tipMemory: "Controls: Click the lit cells in order or press keys 1–9",
-      memWatch: "Watch the sequence...",
-      memTurn: "Your turn! Repeat the pattern.",
-      memGreat: "Awesome! Preparing next level...",
-      walletMissing: "No Rabby/MetaMask extension detected — you can play all games freely with your local profile.",
-      walletConnected: "Web3 Wallet connected (read-only): "
+      pageTitle: "GLOBAL LIFE PLAY — Play Free Online Games",
+      tagline: "PLAY FREE ONLINE GAMES",
+      navFavs: "Favorites", moreBtn: "More ⌄", searchPh: "Search games...", allCatsBtn: "All Categories",
+      recentLabel: "Recently Played ›", legendsTitle: "Legends Corner", legendsSub: "Classic Throwbacks",
+      seeAll: "See All →", secRec: "Featured Picks", secPop: "Most Popular",
+      secNew: "New Games", secKids: "Kids & Creative", statsBtn: "Stats",
+      sideTop: "Top Played & Loved", sideLogic: "Logic & Words", sideTwo: "2 Player",
+      faqTitle: "Frequently Asked Questions", sortPop: "Most played", sortNew: "Newest",
+      sortRated: "Highest rated", playAgain: "Play Again ▶", ctrlHeading: "🎮 Controls",
+      quickRelated: "⚡ Quick Switch", adFreeNote: "Ad-free and zero download.",
+      ratePrompt: "Rate this game:", r0: "Boring", r1: "Okay", r2: "Great!", r3: "Awesome!",
+      relatedTitle: "Related Games", aboutGame: "About this game", randomBtn: "RANDOM GAME",
+      topBtn: "BACK TO TOP", footerDesc: "Ad-free, no-install decentralized Web3 browser gaming portal.",
+      fPop: "POPULAR", fCats: "CATEGORIES", fUser: "PLAYER", fWeb3: "PLATFORM",
+      allGames: "All Games", profileMenu: "Profile & Scores", partnerFeed: "Publisher API (JSON)",
+      saveBtn: "Save", walletConnect: "Connect Web3 Wallet (Optional)", featuredBadge: "★ Featured Game",
+      playNow: "Play ▶", playsWord: " plays", gameOver: "GAME OVER", paused: "PAUSED",
+      scoreWord: "Score: ", xpWord: " | XP Earned: +"
     }
   };
 
   let state = {
-    lang: "tr",
-    name: "Pilot-01",
-    xp: 0,
-    plays: 0,
-    playedGames: {},
-    bests: { "neon-drift": 0, "asteroid-pulse": 0, "cyber-breaker": 0, "matrix-memory": 0 },
-    wallet: ""
+    lang: "tr", nick: "Oyuncu-01", xp: 0, totalPlays: 0, hideStats: false,
+    favorites: [], recent: [], bests: {}, plays: {}, votes: {}, wallet: ""
   };
-
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      state = Object.assign(state, parsed);
-      state.bests = Object.assign({ "neon-drift": 0, "asteroid-pulse": 0, "cyber-breaker": 0, "matrix-memory": 0 }, parsed.bests || {});
-      state.playedGames = parsed.playedGames || {};
-    }
+    const raw = window.localStorage.getItem(KEY);
+    if (raw) state = Object.assign(state, JSON.parse(raw));
   } catch (_e) {}
+  function save() { try { window.localStorage.setItem(KEY, JSON.stringify(state)); } catch (_e) {} }
+  function t(k) { return (I18N[state.lang] && I18N[state.lang][k]) || I18N.tr[k] || k; }
+  function catName(c) { return !c ? "" : (state.lang === "en" ? c.nameEn : c.nameTr); }
 
-  function saveState() {
-    try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_e) {}
+  function gameStats(g) {
+    const extraP = state.plays[g.id] || 0;
+    const uv = state.votes[g.id];
+    const likes = g.baseLikes + (uv !== undefined && uv >= 2 ? 1 : 0);
+    const dis = g.baseDislikes + (uv !== undefined && uv <= 1 ? 1 : 0);
+    const pct = Math.round(((likes / Math.max(1, likes + dis)) * 1000)) / 10;
+    return { plays: g.basePlays + extraP, pct: pct, votes: likes + dis };
+  }
+  function fmtNum(n) { return n.toLocaleString(state.lang === "en" ? "en-US" : "tr-TR"); }
+  function rateClass(pct) { return pct >= 70 ? "rate-high" : pct >= 55 ? "rate-mid" : "rate-low"; }
+
+  function cardHtml(g, labelOverride) {
+    const st = gameStats(g);
+    const isFav = state.favorites.includes(g.id);
+    const lbl = labelOverride || catName(CAT.getCategory(g.primaryCategory));
+    return `<button type="button" class="game-card" data-open-game="${g.slug}">
+      <div class="gc-thumb">
+        <img src="${g.thumbSquare}" alt="${g.title}" loading="lazy">
+        ${isFav ? `<span class="gc-fav-dot">❤️</span>` : ""}
+      </div>
+      <h3 class="gc-title">${g.title}</h3>
+      <div class="gc-meta">
+        <span class="gc-cat">${lbl}</span>
+        <span class="rate-badge ${rateClass(st.pct)}">👍 ${st.pct}%</span>
+      </div>
+    </button>`;
   }
 
-  function t(k) {
-    return (I18N[state.lang] && I18N[state.lang][k]) || I18N.tr[k] || k;
+  function rankHtml(g, idx, showRank) {
+    const st = gameStats(g);
+    return `<button type="button" class="rank-item" data-open-game="${g.slug}">
+      <span class="rank-num">${showRank ? "#" + (idx + 1) : "▶"}</span>
+      <img src="${g.thumbSquare}" alt="${g.title}" loading="lazy">
+      <div>
+        <strong>${g.title}</strong>
+        <div class="ri-sub">
+          <span>${fmtNum(st.plays)}${t("playsWord")}</span>
+          <span class="rate-badge ${rateClass(st.pct)}">👍 ${Math.round(st.pct)}%</span>
+        </div>
+      </div>
+    </button>`;
   }
 
-  function refreshProfileUI() {
-    const lv = 1 + Math.floor(state.xp / 250);
-    const rankEl = document.getElementById("player-rank");
-    const xpEl = document.getElementById("player-xp");
-    const playsEl = document.getElementById("hero-total-plays");
-    const nameInput = document.getElementById("player-name-input");
-    if (rankEl) rankEl.textContent = "LV " + lv;
-    if (xpEl) xpEl.textContent = state.xp + " XP";
-    if (playsEl) playsEl.textContent = String(state.plays);
-    if (nameInput && document.activeElement !== nameInput) nameInput.value = state.name;
+  function bindGameButtons(root) {
+    root.querySelectorAll("[data-open-game]").forEach(function (el) {
+      el.addEventListener("click", function () { navigate("#/oyun/" + el.getAttribute("data-open-game")); });
+    });
+    root.querySelectorAll("[data-route]").forEach(function (el) {
+      el.addEventListener("click", function () { navigate(el.getAttribute("data-route")); });
+    });
+  }
 
-    Object.keys(state.bests).forEach(function (gid) {
-      document.querySelectorAll('[data-best-for="' + gid + '"]').forEach(function (el) {
-        el.textContent = String(state.bests[gid] || 0);
+  function renderNav() {
+    const scroll = document.getElementById("cat-scroll");
+    const moreGrid = document.getElementById("more-grid");
+    const navCats = CAT.CATEGORIES.filter(c => c.nav);
+    const moreCats = CAT.CATEGORIES.filter(c => !c.nav);
+    scroll.innerHTML = navCats.map(c => `<button type="button" class="cat-item" data-cat-slug="${c.slug}"><span class="ci">${c.icon}</span><span>${catName(c)}</span></button>`).join("");
+    moreGrid.innerHTML = moreCats.map(c => `<button type="button" class="more-link" data-cat-slug="${c.slug}"><span>${c.icon}</span><span>${catName(c)}</span></button>`).join("");
+    document.querySelectorAll("[data-cat-slug]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        document.getElementById("more-menu").hidden = true;
+        document.getElementById("more-btn").setAttribute("aria-expanded", "false");
+        const s = b.getAttribute("data-cat-slug");
+        navigate(s === "ana-sayfa" ? "#/" : "#/kategori/" + s);
       });
     });
+  }
 
-    const maxBest = Math.max.apply(null, Object.values(state.bests));
-    const unlocked = {
-      "first-play": state.plays > 0,
-      "score-500": maxBest >= 500,
-      "all-games": Object.keys(state.playedGames).length >= 4,
-      "web3-id": Boolean(state.wallet) || state.xp >= 1500
+  function renderRecent() {
+    const wrap = document.getElementById("recent-thumbs");
+    const items = state.recent.map(id => CAT.getGame(id)).filter(Boolean).slice(0, 8);
+    if (!items.length) {
+      const defaults = CAT.GAMES.slice(0, 4);
+      wrap.innerHTML = defaults.map(g => `<button type="button" class="recent-mini" data-open-game="${g.slug}" title="${g.title}"><img src="${g.thumbSquare}" alt="${g.title}"></button>`).join("");
+    } else {
+      wrap.innerHTML = items.map(g => `<button type="button" class="recent-mini" data-open-game="${g.slug}" title="${g.title}"><img src="${g.thumbSquare}" alt="${g.title}"></button>`).join("");
+    }
+    bindGameButtons(wrap);
+  }
+
+  let heroIdx = 0, heroTimer = null;
+  function renderHero() {
+    const box = document.getElementById("hero-carousel");
+    const slides = CAT.GAMES.filter(g => g.featured);
+    box.innerHTML = slides.map((g, i) => `
+      <div class="hero-slide ${i === heroIdx ? "is-active" : ""}" data-open-game="${g.slug}">
+        <img src="${g.thumbHero}" alt="${g.title}">
+        <span class="hero-badge">${t("featuredBadge")}</span>
+        <div class="hero-caption">
+          <div>
+            <h2>${g.title}</h2>
+            <p>${state.lang === "en" ? g.descEn : g.descTr}</p>
+          </div>
+          <button type="button" class="hero-play-btn">${t("playNow")}</button>
+        </div>
+      </div>`).join("") +
+      `<button type="button" class="hc-arrow hc-prev" aria-label="Önceki">‹</button>
+       <button type="button" class="hc-arrow hc-next" aria-label="Sonraki">›</button>
+       <div class="hc-dots">${slides.map((_, i) => `<button type="button" class="hc-dot ${i === heroIdx ? "is-active" : ""}" data-hi="${i}"></button>`).join("")}</div>`;
+    const show = function (n) {
+      heroIdx = (n + slides.length) % slides.length;
+      box.querySelectorAll(".hero-slide").forEach((s, i) => s.classList.toggle("is-active", i === heroIdx));
+      box.querySelectorAll(".hc-dot").forEach((d, i) => d.classList.toggle("is-active", i === heroIdx));
     };
-    let count = 0;
-    Object.keys(unlocked).forEach(function (aid) {
-      const card = document.querySelector('[data-ach="' + aid + '"]');
-      if (card) card.classList.toggle("is-unlocked", unlocked[aid]);
-      if (unlocked[aid]) count++;
+    box.querySelector(".hc-prev").addEventListener("click", function (e) { e.stopPropagation(); show(heroIdx - 1); });
+    box.querySelector(".hc-next").addEventListener("click", function (e) { e.stopPropagation(); show(heroIdx + 1); });
+    box.querySelectorAll(".hc-dot").forEach(d => d.addEventListener("click", function (e) { e.stopPropagation(); show(Number(d.getAttribute("data-hi"))); }));
+    bindGameButtons(box);
+    if (heroTimer) clearInterval(heroTimer);
+    heroTimer = setInterval(function () { if (!document.getElementById("view-home").hidden) show(heroIdx + 1); }, 5500);
+  }
+
+  function renderHome() {
+    renderHero();
+    const leg = CAT.GAMES.filter(g => g.collections.includes("legends")).slice(0, 4);
+    const lg = document.getElementById("legends-grid");
+    lg.innerHTML = leg.map(g => `<button type="button" class="legend-tile" data-open-game="${g.slug}"><img src="${g.thumbWide}" alt="${g.title}"><span>${g.title}</span></button>`).join("");
+    bindGameButtons(lg);
+
+    const fill = function (elId, list, label) {
+      const el = document.getElementById(elId);
+      el.innerHTML = list.map(g => cardHtml(g, label)).join("");
+      bindGameButtons(el);
+    };
+    fill("grid-rec", CAT.GAMES.filter(g => g.collections.includes("recommended")).slice(0, 8), t("secRec"));
+    fill("grid-pop", CAT.GAMES.slice().sort((a, b) => gameStats(b).plays - gameStats(a).plays).slice(0, 8), t("secPop"));
+    fill("grid-new", CAT.GAMES.filter(g => g.collections.includes("new")).slice(0, 8), t("secNew"));
+    fill("grid-kids", CAT.GAMES.filter(g => g.categories.includes("cocuk") || g.categories.includes("cozy")).slice(0, 12), catName(CAT.getCategory("cocuk")));
+
+    const sideFill = function (elId, list, showRank) {
+      const el = document.getElementById(elId);
+      el.innerHTML = list.map((g, i) => rankHtml(g, i, showRank)).join("");
+      bindGameButtons(el);
+    };
+    sideFill("side-top", CAT.GAMES.slice().sort((a, b) => gameStats(b).plays - gameStats(a).plays).slice(0, 4), true);
+    sideFill("side-logic", CAT.GAMES.filter(g => g.categories.includes("zeka") || g.categories.includes("kelime")).slice(0, 4), false);
+    sideFill("side-two", CAT.GAMES.filter(g => g.categories.includes("iki-kisilik")).slice(0, 4), false);
+
+    const cols = [
+      { slug: "iki-kisilik", cls: "blue", icon: "👥" },
+      { slug: "araba", cls: "coral", icon: "🚗" },
+      { slug: "spor", cls: "", icon: "⚽" },
+      { slug: "bulmaca", cls: "purple", icon: "🧩" },
+      { slug: "kiz", cls: "amber", icon: "🎨" }
+    ];
+    const c5 = document.getElementById("compact-5");
+    c5.innerHTML = cols.map(function (col) {
+      const cat = CAT.getCategory(col.slug);
+      const games = CAT.GAMES.filter(g => g.categories.includes(col.slug)).slice(0, 5);
+      return `<div class="panel-card">
+        <div class="panel-head-bar ${col.cls}"><h3>${col.icon} ${catName(cat)}</h3></div>
+        <div class="compact-col-list">${games.map(g => `<button type="button" class="compact-row" data-open-game="${g.slug}"><img src="${g.thumbSquare}" alt="${g.title}"><span>${g.title}</span></button>`).join("")}</div>
+        <div class="panel-foot"><button type="button" class="see-all-btn" data-route="#/kategori/${col.slug}">${t("seeAll")}</button></div>
+      </div>`;
+    }).join("");
+    bindGameButtons(c5);
+
+    const faqs = state.lang === "en" ? [
+      ["Are all games free and ad-free?", "Yes! All 20 built-in games run at 60 FPS with zero ads, zero downloads, and full IPFS compatibility."],
+      ["Can I play two-player games on one keyboard?", "Yes! Fire & Ice (WASD + Arrows), Turbo Air Hockey, and Four-in-a-Row support two players on one device."],
+      ["Are my favorites and scores saved?", "Yes, your favorites, recently played strip, XP, ratings, and high scores persist locally in your browser."],
+      ["Can partner HTML5 catalogs (GameDistribution) be added?", "Yes! Once you have an approved partner account, add its JSON file path to externalFeedUrl in config.js."]
+    ] : [
+      ["Tüm oyunlar ücretsiz ve reklamsız mı?", "Evet! Yerleşik 20 özgün oyunun tamamı sıfır reklam, sıfır indirme ve tam IPFS uyumluluğuyla tarayıcıda anında açılır."],
+      ["İki kişilik oyunları aynı bilgisayarda oynayabilir miyim?", "Evet! Ateş ve Buz (WASD + Ok Tuşları), Turbo Hava Hokeyi ve Dörtlü Sıra aynı ekranda iki kişiyle oynanır."],
+      ["Favorilerim ve skorlarım kaydediliyor mu?", "Evet, giriş yapmanıza gerek olmadan Son Oynananlar, Favorilerim, oylamalar, XP ve rekorlarınız tarayıcınızda saklanır."],
+      ["İleride GameDistribution gibi yasal yayıncı oyunları eklenir mi?", "Evet! Altyapı hazır. Resmi yayıncı onayınızdan sonra config.js içindeki externalFeedUrl alanına JSON beslemenizi yazmanız yeterlidir."]
+    ];
+    const fq = document.getElementById("faq-list");
+    fq.innerHTML = faqs.map((f, i) => `<div class="faq-item"><button type="button" class="faq-q" aria-expanded="${i === 0}">${f[0]}<span>▾</span></button><div class="faq-a" ${i === 0 ? "" : "hidden"}>${f[1]}</div></div>`).join("");
+    fq.querySelectorAll(".faq-q").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const ans = btn.nextElementSibling;
+        const open = ans.hidden;
+        ans.hidden = !open;
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+      });
     });
-    const achCount = document.getElementById("ach-count");
-    if (achCount) achCount.textContent = count + " / 4";
+  }
+
+  let activeListSort = "popular";
+  let lastListGames = [];
+  function renderListView(title, games, crumbs, showDirs) {
+    lastListGames = games;
+    document.getElementById("list-title").textContent = title;
+    document.getElementById("list-breadcrumbs").innerHTML = crumbs;
+    bindGameButtons(document.getElementById("list-breadcrumbs"));
+    document.getElementById("sort-pills").hidden = Boolean(showDirs);
+    document.getElementById("list-grid").hidden = Boolean(showDirs);
+    document.getElementById("dir-grid").hidden = !showDirs;
+
+    if (showDirs) {
+      const dg = document.getElementById("dir-grid");
+      dg.innerHTML = CAT.CATEGORIES.filter(c => !c.isHome).map(c => {
+        const count = CAT.GAMES.filter(g => g.categories.includes(c.slug)).length;
+        return `<button type="button" class="dir-tile" data-route="#/kategori/${c.slug}"><span>${c.icon} ${catName(c)}</span><span class="dir-count">${count}</span></button>`;
+      }).join("");
+      bindGameButtons(dg);
+      return;
+    }
+
+    const sorted = games.slice().sort(function (a, b) {
+      if (activeListSort === "newest") return b.releaseDate.localeCompare(a.releaseDate);
+      if (activeListSort === "rated") return gameStats(b).pct - gameStats(a).pct;
+      return gameStats(b).plays - gameStats(a).plays;
+    });
+    const lg = document.getElementById("list-grid");
+    lg.innerHTML = sorted.length ? sorted.map(g => cardHtml(g)).join("") : `<p style="grid-column:1/-1;color:var(--muted);">${state.lang === "en" ? "No games here yet." : "Bu listede henüz oyun yok."}</p>`;
+    bindGameButtons(lg);
+  }
+
+  function renderSubBar(activeSlug) {
+    const sb = document.getElementById("sub-bar");
+    const cat = CAT.getCategory(activeSlug);
+    if (!cat || !cat.subs || !cat.subs.length) { sb.hidden = true; return; }
+    const pills = [activeSlug].concat(cat.subs).map(s => CAT.getCategory(s)).filter(Boolean);
+    sb.innerHTML = pills.map(p => `<button type="button" class="sub-pill ${p.slug === activeSlug ? "is-active" : ""}" data-route="#/kategori/${p.slug}">${p.icon} ${catName(p)}</button>`).join("");
+    sb.hidden = false;
+    bindGameButtons(sb);
+  }
+
+  // Active Play Session
+  let currentCtrl = null;
+  let currentGame = null;
+  let isPaused = false;
+
+  function stopCurrentGame() {
+    if (currentCtrl && currentCtrl.destroy) currentCtrl.destroy();
+    currentCtrl = null;
+    isPaused = false;
+    document.getElementById("game-over-overlay").hidden = true;
+    document.getElementById("play-pause-btn").textContent = "⏸";
+  }
+
+  function openGame(slug) {
+    const g = CAT.getGame(slug);
+    if (!g) { navigate("#/"); return; }
+    stopCurrentGame();
+    currentGame = g;
+
+    // Record play & recent
+    state.totalPlays += 1;
+    state.plays[g.id] = (state.plays[g.id] || 0) + 1;
+    state.recent = [g.id].concat(state.recent.filter(x => x !== g.id)).slice(0, 12);
+    save();
+    renderRecent();
+    refreshHeader();
+
+    const pCat = CAT.getCategory(g.primaryCategory);
+    const st = gameStats(g);
+    document.getElementById("play-breadcrumbs").innerHTML = `<button type="button" data-route="#/">${state.lang === "en" ? "Games" : "Oyunlar"}</button> › <button type="button" data-route="#/kategori/${g.primaryCategory}">${catName(pCat)}</button> › <span>${g.title}</span>`;
+    bindGameButtons(document.getElementById("play-breadcrumbs"));
+    document.getElementById("play-title").textContent = g.title;
+    document.getElementById("play-meta").textContent = fmtNum(st.plays) + t("playsWord") + " · " + st.pct + "%";
+    document.getElementById("play-controls-text").textContent = state.lang === "en" ? g.controlsEn : g.controlsTr;
+    document.getElementById("play-desc").textContent = state.lang === "en" ? g.descEn : g.descTr;
+    document.getElementById("play-hud-score").textContent = (state.lang === "en" ? "SCORE: " : "SKOR: ") + "0";
+    document.getElementById("play-hud-best").textContent = (state.lang === "en" ? "BEST: " : "REKOR: ") + (state.bests[g.id] || 0);
+    updateFavButton();
+    updateVoteButtons();
+
+    const rel = CAT.GAMES.filter(x => x.id !== g.id && x.categories.some(c => g.categories.includes(c))).slice(0, 10);
+    const rg = document.getElementById("related-grid");
+    rg.innerHTML = rel.map(x => cardHtml(x)).join("");
+    bindGameButtons(rg);
+    const rr = document.getElementById("rail-related");
+    rr.innerHTML = rel.slice(0, 3).map((x, i) => rankHtml(x, i, false)).join("");
+    bindGameButtons(rr);
+
+    document.getElementById("about-table").innerHTML = [
+      [state.lang === "en" ? "Category" : "Kategori", catName(pCat)],
+      [state.lang === "en" ? "Engine" : "Motor", g.engine === "iframe" ? (g.provider || "HTML5 Embed") : "HTML5 / Canvas (Sıfır CDN)"],
+      [state.lang === "en" ? "Age Rating" : "Yaş Sınırı", g.ageRating || "6+"],
+      [state.lang === "en" ? "Updated" : "Güncelleme", g.releaseDate],
+      [state.lang === "en" ? "Rating" : "Puan", st.pct + "% (" + fmtNum(st.votes) + ")"],
+      [state.lang === "en" ? "High Score" : "En İyi Skorun", String(state.bests[g.id] || 0)]
+    ].map(r => `<div class="about-cell"><span>${r[0]}</span><strong>${r[1]}</strong></div>`).join("");
+
+    const mount = document.getElementById("game-mount");
+    currentCtrl = ENG.mount(g, mount, {
+      lang: state.lang,
+      onHud: function (s) {
+        document.getElementById("play-hud-score").textContent = (state.lang === "en" ? "SCORE: " : "SKOR: ") + s;
+        if (s > (state.bests[g.id] || 0)) document.getElementById("play-hud-best").textContent = (state.lang === "en" ? "BEST: " : "REKOR: ") + s;
+      },
+      onGameOver: function (s) {
+        const xp = Math.max(15, Math.floor(s / 8));
+        state.xp += xp;
+        if (s > (state.bests[g.id] || 0)) state.bests[g.id] = s;
+        save(); refreshHeader();
+        document.getElementById("go-title").textContent = t("gameOver");
+        document.getElementById("go-sub").textContent = t("scoreWord") + s + t("xpWord") + xp;
+        document.getElementById("game-over-overlay").hidden = false;
+      }
+    });
+  }
+
+  function updateFavButton() {
+    if (!currentGame) return;
+    const on = state.favorites.includes(currentGame.id);
+    const b = document.getElementById("play-fav-btn");
+    b.textContent = on ? "❤️" : "🤍";
+    b.classList.toggle("is-fav", on);
+  }
+  function updateVoteButtons() {
+    if (!currentGame) return;
+    const st = gameStats(currentGame);
+    document.getElementById("play-rate-summary").textContent = st.pct + "% · " + fmtNum(st.votes) + (state.lang === "en" ? " votes" : " oy");
+    const picked = state.votes[currentGame.id];
+    document.querySelectorAll("#react-btns .react-btn").forEach(b => b.classList.toggle("is-picked", picked !== undefined && Number(b.getAttribute("data-r")) === picked));
+  }
+
+  function showOnly(id) {
+    ["view-home", "view-list", "view-play"].forEach(v => { document.getElementById(v).hidden = v !== id; });
+  }
+
+  function navigate(hash) {
+    if (window.location.hash === hash) route();
+    else window.location.hash = hash;
+  }
+
+  function route() {
+    const h = decodeURIComponent(window.location.hash || "#/");
+    document.getElementById("search-dialog").hidden = true;
+    document.getElementById("more-menu").hidden = true;
+    document.querySelectorAll(".cat-item").forEach(b => b.classList.remove("is-active"));
+    document.getElementById("sub-bar").hidden = true;
+
+    if (h.startsWith("#/oyun/")) {
+      showOnly("view-play");
+      openGame(h.replace("#/oyun/", "").split("?")[0]);
+      window.scrollTo({ top: 0 });
+      return;
+    }
+
+    stopCurrentGame();
+    currentGame = null;
+
+    if (h.startsWith("#/kategori/")) {
+      const slug = h.replace("#/kategori/", "").split("?")[0];
+      const cat = CAT.getCategory(slug);
+      document.querySelector(`[data-cat-slug="${slug}"]`)?.classList.add("is-active");
+      renderSubBar(slug);
+      showOnly("view-list");
+      const games = CAT.GAMES.filter(g => g.categories.includes(slug));
+      renderListView(cat ? catName(cat) : slug, games, `<button type="button" data-route="#/">${state.lang === "en" ? "Home" : "Ana Sayfa"}</button> › <button type="button" data-route="#/tum-kategoriler">${t("allCatsBtn")}</button> › <span>${catName(cat)}</span>`, false);
+      window.scrollTo({ top: 0 });
+      return;
+    }
+    if (h.startsWith("#/koleksiyon/")) {
+      const slug = h.replace("#/koleksiyon/", "");
+      const key = { onerilen: "recommended", populer: "popular", yeni: "new", efsaneler: "legends", cocuk: "kids" }[slug] || "recommended";
+      const col = CAT.COLLECTIONS[key];
+      showOnly("view-list");
+      const games = key === "popular" ? CAT.GAMES.slice() : CAT.GAMES.filter(g => g.collections.includes(key));
+      renderListView(state.lang === "en" ? col.nameEn : col.nameTr, games, `<button type="button" data-route="#/">${state.lang === "en" ? "Home" : "Ana Sayfa"}</button> › <span>${state.lang === "en" ? col.nameEn : col.nameTr}</span>`, false);
+      window.scrollTo({ top: 0 });
+      return;
+    }
+    if (h === "#/tum-kategoriler") {
+      showOnly("view-list");
+      renderListView(t("allCatsBtn") + " (" + (CAT.CATEGORIES.length - 1) + ")", [], `<button type="button" data-route="#/">${state.lang === "en" ? "Home" : "Ana Sayfa"}</button> › <span>${t("allCatsBtn")}</span>`, true);
+      return;
+    }
+    if (h === "#/tum-oyunlar") {
+      showOnly("view-list");
+      renderListView(t("allGames") + " (" + CAT.GAMES.length + ")", CAT.GAMES, `<button type="button" data-route="#/">${state.lang === "en" ? "Home" : "Ana Sayfa"}</button> › <span>${t("allGames")}</span>`, false);
+      return;
+    }
+    if (h === "#/favorilerim") {
+      showOnly("view-list");
+      renderListView(t("navFavs"), CAT.GAMES.filter(g => state.favorites.includes(g.id)), `<button type="button" data-route="#/">${state.lang === "en" ? "Home" : "Ana Sayfa"}</button> › <span>${t("navFavs")}</span>`, false);
+      return;
+    }
+    if (h === "#/son-oynananlar") {
+      showOnly("view-list");
+      renderListView(t("recentLabel").replace("›", ""), state.recent.map(id => CAT.getGame(id)).filter(Boolean), `<button type="button" data-route="#/">${state.lang === "en" ? "Home" : "Ana Sayfa"}</button> › <span>${t("recentLabel").replace("›", "")}</span>`, false);
+      return;
+    }
+
+    document.querySelector('[data-cat-slug="ana-sayfa"]')?.classList.add("is-active");
+    showOnly("view-home");
+    renderHome();
+  }
+
+  function refreshHeader() {
+    document.getElementById("fav-count").textContent = String(state.favorites.length);
+    document.getElementById("hdr-xp").textContent = state.xp + " XP";
+    document.getElementById("prof-lv").textContent = "LV " + (1 + Math.floor(state.xp / 250));
+    document.getElementById("prof-xp").textContent = state.xp + " XP";
+    document.getElementById("prof-plays").textContent = state.totalPlays + (state.lang === "en" ? " plays" : " oyun");
+    document.body.classList.toggle("hide-stats", Boolean(state.hideStats));
   }
 
   function applyLang(lang) {
     state.lang = lang === "en" ? "en" : "tr";
-    saveState();
+    save();
     document.documentElement.lang = state.lang;
     document.title = t("pageTitle");
-
-    document.querySelectorAll("[data-i18n]").forEach(function (el) {
-      el.textContent = t(el.getAttribute("data-i18n"));
-    });
-    document.querySelectorAll("[data-i18n-placeholder]").forEach(function (el) {
-      el.setAttribute("placeholder", t(el.getAttribute("data-i18n-placeholder")));
-    });
-    document.querySelectorAll(".lang-btn").forEach(function (btn) {
-      const act = btn.getAttribute("data-lang") === state.lang;
-      btn.classList.toggle("is-active", act);
-      btn.setAttribute("aria-pressed", act ? "true" : "false");
-    });
-
-    const upd = document.getElementById("updated-at");
-    if (upd) upd.textContent = state.lang === "en" ? cfg.updatedAtEn : cfg.updatedAtTr;
+    document.getElementById("tagline-text").textContent = t("tagline");
+    document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.getAttribute("data-i18n")); });
+    document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.setAttribute("placeholder", t(el.getAttribute("data-i18n-ph"))); });
+    document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("is-active", b.getAttribute("data-lang") === state.lang));
+    document.getElementById("updated-at").textContent = state.lang === "en" ? CFG.updatedAtEn : CFG.updatedAtTr;
+    document.getElementById("version-tag").textContent = `${CFG.version || "v2.0.0"} · ${CAT.GAMES.length} ${state.lang === "en" ? "Games" : "Özgün HTML5 Oyun"}`;
+    document.getElementById("partner-note").textContent = state.lang === "en"
+      ? "Publisher Feed Ready: Add approved GameDistribution/Famobi JSON feed URL to externalFeedUrl in config.js to expand with hundreds of licensed iframe games."
+      : "Yayıncı Kataloğu Hazır: Onaylı GameDistribution/Famobi hesabınızdan alacağınız JSON adresini config.js → externalFeedUrl alanına yazarak yüzlerce lisanslı iframe oyunu doğrudan ekleyebilirsiniz.";
+    renderNav();
+    route();
   }
 
-  function applyPlatformInfo() {
-    const host = window.location.hostname.toLowerCase();
-    const path = window.location.pathname;
-    let mode = "HTTPS · EDGE (" + host + ")";
-    if (host.endsWith(".web3") || host.endsWith(".limo")) mode = "WEB3 · POLYGON (" + host + ")";
-    else if (host.includes("ipfs") || host.endsWith(".dweb.link") || path.startsWith("/ipfs/")) mode = "IPFS · GATEWAY";
-    else if (host === "localhost" || host === "127.0.0.1") mode = "LOCAL · PREVIEW";
-
-    const mEl = document.getElementById("w3-access-mode");
-    const dEl = document.getElementById("w3-domain-val");
-    const wEl = document.getElementById("w3-wallet-val");
-    if (mEl) mEl.textContent = mode;
-    if (dEl && cfg.web3Domain) dEl.textContent = cfg.web3Domain;
-    if (wEl && cfg.walletAddress) wEl.textContent = cfg.walletAddress;
-
-    const resources = Array.from(document.querySelectorAll("link[href], script[src], img[src]"));
-    const allRel = resources.every(function (n) {
-      const r = n.getAttribute("href") || n.getAttribute("src") || "";
-      return !r.startsWith("/") && !r.startsWith("http://") && !r.startsWith("https://");
-    });
-    const chip = document.getElementById("platform-audit-chip");
-    if (chip) chip.textContent = allRel ? "4/4 IPFS & EDGE READY" : "CHECK PATHS";
+  // Instant Search Dialog
+  const searchInput = document.getElementById("search-input");
+  const searchDialog = document.getElementById("search-dialog");
+  function updateSearch() {
+    const q = searchInput.value.trim().toLowerCase();
+    if (!q) { searchDialog.hidden = true; return; }
+    const mCats = CAT.CATEGORIES.filter(c => !c.isHome && (catName(c).toLowerCase().includes(q) || c.slug.includes(q))).slice(0, 6);
+    const mGames = CAT.GAMES.filter(g => g.title.toLowerCase().includes(q) || g.categories.some(c => c.includes(q))).slice(0, 10);
+    searchDialog.innerHTML =
+      (mCats.length ? `<div class="sd-head">${state.lang === "en" ? "CATEGORIES" : "KATEGORİLER"}</div><div class="sd-cats">${mCats.map(c => `<button type="button" class="sd-cat-pill" data-route="#/kategori/${c.slug}">${c.icon} ${catName(c)}</button>`).join("")}</div>` : "") +
+      `<div class="sd-head">${state.lang === "en" ? "GAMES" : "OYUNLAR"} (${mGames.length})</div>` +
+      (mGames.length ? `<div class="sd-games">${mGames.map(g => `<button type="button" class="sd-game" data-open-game="${g.slug}"><img src="${g.thumbSquare}" alt="${g.title}"><div><strong>${g.title}</strong><span>${catName(CAT.getCategory(g.primaryCategory))} · 👍 ${gameStats(g).pct}%</span></div></button>`).join("")}</div>` : `<p style="font-size:0.84rem;color:var(--muted);margin:6px 0;">${state.lang === "en" ? "No results found." : "Eşleşen oyun bulunamadı."}</p>`);
+    searchDialog.hidden = false;
+    bindGameButtons(searchDialog);
   }
-
-  // Filter & search
-  let activeCategory = "all";
-  function filterGames() {
-    const q = (document.getElementById("game-search")?.value || "").trim().toLowerCase();
-    document.querySelectorAll(".game-card").forEach(function (card) {
-      const cat = card.getAttribute("data-category");
-      const name = (card.getAttribute("data-name") || "").toLowerCase();
-      const catOk = activeCategory === "all" || cat === activeCategory;
-      const qOk = !q || name.includes(q);
-      card.hidden = !(catOk && qOk);
-    });
-  }
-
-  document.querySelectorAll(".filter-btn").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      activeCategory = btn.getAttribute("data-filter") || "all";
-      document.querySelectorAll(".filter-btn").forEach(function (b) { b.classList.toggle("is-active", b === btn); });
-      filterGames();
-    });
+  searchInput.addEventListener("input", updateSearch);
+  searchInput.addEventListener("focus", updateSearch);
+  document.getElementById("search-go").addEventListener("click", updateSearch);
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest(".cat-bar")) { searchDialog.hidden = true; document.getElementById("more-menu").hidden = true; }
   });
 
-  const searchInput = document.getElementById("game-search");
-  if (searchInput) searchInput.addEventListener("input", filterGames);
-
-  // Arena Engine Controller
-  const modal = document.getElementById("arena-modal");
-  const canvas = document.getElementById("game-canvas");
-  const memBoard = document.getElementById("memory-board");
-  const memStatus = document.getElementById("memory-status");
-  const overlay = document.getElementById("arena-overlay");
-  const ovHead = document.getElementById("overlay-heading");
-  const ovSub = document.getElementById("overlay-sub");
-  const hudScore = document.getElementById("hud-score");
-  const hudBest = document.getElementById("hud-best");
-  const hudLevel = document.getElementById("hud-level");
-  const arenaTitle = document.getElementById("arena-title");
-  const arenaGenre = document.getElementById("arena-genre");
-  const arenaTip = document.getElementById("arena-tip");
-  const pauseBtn = document.getElementById("arena-pause-btn");
-  const touchPad = document.getElementById("touch-pad");
-
-  let activeGameId = null;
-  let canvasGame = null;
-  let rafId = null;
-  let lastTs = 0;
-  let isPaused = false;
-  let isGameOver = false;
-
-  // Matrix Memory state
-  let memSeq = [];
-  let memIdx = 0;
-  let memAccepting = false;
-  let memScore = 0;
-  let memTimers = [];
-
-  function clearMemTimers() {
-    memTimers.forEach(function (tid) { clearTimeout(tid); });
-    memTimers = [];
-  }
-
-  function recordRun(gid, finalScore) {
-    state.plays += 1;
-    state.playedGames[gid] = true;
-    const earnedXp = Math.max(15, Math.floor(finalScore / 5));
-    state.xp += earnedXp;
-    if (finalScore > (state.bests[gid] || 0)) {
-      state.bests[gid] = finalScore;
-    }
-    saveState();
-    refreshProfileUI();
-    return earnedXp;
-  }
-
-  function showGameOver(finalScore, level) {
-    isGameOver = true;
-    const earned = recordRun(activeGameId, finalScore);
-    if (hudBest) hudBest.textContent = String(state.bests[activeGameId] || 0);
-    if (ovHead) ovHead.textContent = t("gameOver");
-    if (ovSub) ovSub.textContent = t("scoreMsg") + finalScore + " (LV " + level + ")" + t("xpEarned") + earned;
-    if (overlay) overlay.hidden = false;
-  }
-
-  function startMemoryGame() {
-    clearMemTimers();
-    memSeq = [];
-    memIdx = 0;
-    memScore = 0;
-    memAccepting = false;
-    isGameOver = false;
-    if (hudScore) hudScore.textContent = "0";
-    if (hudLevel) hudLevel.textContent = "1";
-    nextMemoryRound();
-  }
-
-  function flashCell(cellIndex, err) {
-    const btn = document.querySelector('.mem-cell[data-cell="' + cellIndex + '"]');
-    if (!btn) return;
-    btn.classList.add(err ? "is-error" : "is-lit");
-    if (!err) GAMES.AudioFX.note(cellIndex);
-    memTimers.push(setTimeout(function () {
-      btn.classList.remove("is-lit", "is-error");
-    }, 340));
-  }
-
-  function nextMemoryRound() {
-    memAccepting = false;
-    memIdx = 0;
-    memSeq.push(Math.floor(Math.random() * 9));
-    if (hudLevel) hudLevel.textContent = String(memSeq.length);
-    if (memStatus) memStatus.textContent = t("memWatch");
-
-    memSeq.forEach(function (cell, i) {
-      memTimers.push(setTimeout(function () {
-        flashCell(cell, false);
-      }, 480 + i * 520));
-    });
-
-    memTimers.push(setTimeout(function () {
-      memAccepting = true;
-      if (memStatus) memStatus.textContent = t("memTurn");
-    }, 520 + memSeq.length * 520));
-  }
-
-  function handleMemoryInput(cellIndex) {
-    if (activeGameId !== "matrix-memory" || !memAccepting || isGameOver || isPaused) return;
-    if (cellIndex === memSeq[memIdx]) {
-      flashCell(cellIndex, false);
-      memIdx++;
-      if (memIdx === memSeq.length) {
-        memAccepting = false;
-        memScore += memSeq.length * 100;
-        if (hudScore) hudScore.textContent = String(memScore);
-        if (memStatus) memStatus.textContent = t("memGreat");
-        GAMES.AudioFX.levelUp();
-        memTimers.push(setTimeout(nextMemoryRound, 800));
-      }
-    } else {
-      flashCell(cellIndex, true);
-      memAccepting = false;
-      GAMES.AudioFX.fail();
-      showGameOver(memScore, memSeq.length);
-    }
-  }
-
-  document.querySelectorAll(".mem-cell").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      handleMemoryInput(Number(btn.getAttribute("data-cell")));
-    });
+  // Top & UI bindings
+  document.getElementById("more-btn").addEventListener("click", function (e) {
+    e.stopPropagation();
+    const mm = document.getElementById("more-menu");
+    mm.hidden = !mm.hidden;
+    e.currentTarget.setAttribute("aria-expanded", String(!mm.hidden));
   });
-
-  function stopLoop() {
-    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
-    clearMemTimers();
-  }
-
-  function launchGame(gid) {
-    stopLoop();
-    activeGameId = gid;
-    isPaused = false;
-    isGameOver = false;
-    if (overlay) overlay.hidden = true;
-    if (pauseBtn) pauseBtn.textContent = t("btnPause");
-
-    const meta = {
-      "neon-drift": { title: "NEON DRIFT", genre: t("gArcade"), tip: t("tipDrift"), isCanvas: true },
-      "asteroid-pulse": { title: "ASTEROID PULSE", genre: t("gAction"), tip: t("tipPulse"), isCanvas: true },
-      "cyber-breaker": { title: "CYBER BREAKER", genre: t("gArcade"), tip: t("tipBreaker"), isCanvas: true },
-      "matrix-memory": { title: "MATRIX MEMORY", genre: t("gStrategy"), tip: t("tipMemory"), isCanvas: false }
-    }[gid];
-    if (!meta) return;
-
-    if (arenaTitle) arenaTitle.textContent = meta.title;
-    if (arenaGenre) arenaGenre.textContent = meta.genre;
-    if (arenaTip) arenaTip.textContent = meta.tip;
-    if (hudScore) hudScore.textContent = "0";
-    if (hudBest) hudBest.textContent = String(state.bests[gid] || 0);
-    if (hudLevel) hudLevel.textContent = "1";
-
-    canvas.hidden = !meta.isCanvas;
-    memBoard.hidden = meta.isCanvas;
-    if (touchPad) touchPad.style.display = meta.isCanvas ? "flex" : "none";
-    modal.hidden = false;
-
-    if (meta.isCanvas) {
-      canvasGame = GAMES.createCanvasGame(gid, canvas, {
-        onHud: function (s, lv) {
-          if (hudScore) hudScore.textContent = String(s);
-          if (hudLevel) hudLevel.textContent = String(lv);
-          if (s > (state.bests[gid] || 0) && hudBest) hudBest.textContent = String(s);
-        },
-        onGameOver: showGameOver
-      });
-      lastTs = performance.now();
-      const tick = function (ts) {
-        const dt = Math.min(0.05, (ts - lastTs) / 1000);
-        lastTs = ts;
-        if (!isPaused && canvasGame) {
-          canvasGame.update(dt);
-          canvasGame.draw();
-        }
-        rafId = requestAnimationFrame(tick);
-      };
-      rafId = requestAnimationFrame(tick);
-    } else {
-      canvasGame = null;
-      startMemoryGame();
-    }
-  }
-
-  function closeArena() {
-    stopLoop();
-    activeGameId = null;
-    canvasGame = null;
-    modal.hidden = true;
-  }
-
-  document.querySelectorAll("[data-launch-game]").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      launchGame(btn.getAttribute("data-launch-game"));
-    });
+  document.getElementById("all-cats-btn").addEventListener("click", () => navigate("#/tum-kategoriler"));
+  document.getElementById("fav-nav-btn").addEventListener("click", () => navigate("#/favorilerim"));
+  document.getElementById("recent-btn").addEventListener("click", () => navigate("#/son-oynananlar"));
+  document.getElementById("random-btn").addEventListener("click", function () {
+    const g = CAT.GAMES[Math.floor(Math.random() * CAT.GAMES.length)];
+    navigate("#/oyun/" + g.slug);
   });
+  document.getElementById("top-btn").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+  document.querySelectorAll(".lang-btn").forEach(b => b.addEventListener("click", () => applyLang(b.getAttribute("data-lang"))));
+  document.querySelectorAll("[data-toggle-stats]").forEach(b => b.addEventListener("click", function () { state.hideStats = !state.hideStats; save(); refreshHeader(); }));
+  document.querySelectorAll("[data-sort]").forEach(b => b.addEventListener("click", function () {
+    activeListSort = b.getAttribute("data-sort");
+    document.querySelectorAll("[data-sort]").forEach(x => x.classList.toggle("is-active", x === b));
+    renderListView(document.getElementById("list-title").textContent, lastListGames, document.getElementById("list-breadcrumbs").innerHTML, false);
+  }));
+  bindGameButtons(document);
 
-  document.getElementById("arena-close-btn")?.addEventListener("click", closeArena);
-  document.getElementById("arena-backdrop")?.addEventListener("click", closeArena);
-  document.getElementById("arena-restart-btn")?.addEventListener("click", function () { if (activeGameId) launchGame(activeGameId); });
-  document.getElementById("overlay-action-btn")?.addEventListener("click", function () { if (activeGameId) launchGame(activeGameId); });
-
-  pauseBtn?.addEventListener("click", function () {
-    if (!activeGameId || isGameOver) return;
+  // Play action buttons
+  document.getElementById("play-fav-btn").addEventListener("click", function () {
+    if (!currentGame) return;
+    if (state.favorites.includes(currentGame.id)) state.favorites = state.favorites.filter(x => x !== currentGame.id);
+    else state.favorites.push(currentGame.id);
+    save(); updateFavButton(); refreshHeader();
+  });
+  document.getElementById("play-sound-btn").addEventListener("click", function (e) {
+    const next = !ENG.AudioFX.isEnabled();
+    ENG.AudioFX.setEnabled(next);
+    e.currentTarget.textContent = next ? "🔊" : "🔇";
+  });
+  document.getElementById("play-pause-btn").addEventListener("click", function (e) {
+    if (!currentCtrl) return;
     isPaused = !isPaused;
-    pauseBtn.textContent = isPaused ? t("btnResume") : t("btnPause");
-    if (ovHead) ovHead.textContent = t("paused");
-    if (ovSub) ovSub.textContent = "";
-    if (overlay) overlay.hidden = !isPaused;
+    if (isPaused) currentCtrl.pause(); else currentCtrl.resume();
+    e.currentTarget.textContent = isPaused ? "▶" : "⏸";
   });
-
-  // Keyboard & Pointer Controls
-  document.addEventListener("keydown", function (ev) {
-    if (modal.hidden) return;
-    if (ev.key === "Escape") { closeArena(); return; }
-    if (activeGameId === "matrix-memory" && ev.key >= "1" && ev.key <= "9") {
-      handleMemoryInput(Number(ev.key) - 1);
-      return;
-    }
-    if (!canvasGame) return;
-    if (ev.key === "ArrowLeft" || ev.key === "a" || ev.key === "A") { ev.preventDefault(); canvasGame.setKey("left", true); }
-    if (ev.key === "ArrowRight" || ev.key === "d" || ev.key === "D") { ev.preventDefault(); canvasGame.setKey("right", true); }
-    if (ev.key === " ") { ev.preventDefault(); canvasGame.fire(); }
+  document.getElementById("play-restart-btn").addEventListener("click", function () {
+    if (currentCtrl) { document.getElementById("game-over-overlay").hidden = true; currentCtrl.restart(); }
   });
-
-  document.addEventListener("keyup", function (ev) {
-    if (!canvasGame) return;
-    if (ev.key === "ArrowLeft" || ev.key === "a" || ev.key === "A") canvasGame.setKey("left", false);
-    if (ev.key === "ArrowRight" || ev.key === "d" || ev.key === "D") canvasGame.setKey("right", false);
+  document.getElementById("go-retry-btn").addEventListener("click", function () {
+    if (currentCtrl) { document.getElementById("game-over-overlay").hidden = true; currentCtrl.restart(); }
   });
-
-  function mapCanvasX(clientX) {
-    const rect = canvas.getBoundingClientRect();
-    return ((clientX - rect.left) / rect.width) * canvas.width;
-  }
-
-  canvas.addEventListener("pointermove", function (ev) {
-    if (canvasGame && !isPaused && !isGameOver) canvasGame.setPointerX(mapCanvasX(ev.clientX));
+  document.getElementById("play-fs-btn").addEventListener("click", function () {
+    const frame = document.getElementById("player-frame");
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else if (frame.requestFullscreen) frame.requestFullscreen().catch(() => {});
   });
-  canvas.addEventListener("pointerdown", function (ev) {
-    if (canvasGame && !isPaused && !isGameOver) {
-      canvasGame.setPointerX(mapCanvasX(ev.clientX));
-      canvasGame.fire();
-    }
+  document.getElementById("play-share-btn").addEventListener("click", function (e) {
+    const url = window.location.href;
+    if (navigator.clipboard) navigator.clipboard.writeText(url).catch(() => {});
+    e.currentTarget.textContent = "✓"; setTimeout(() => { e.currentTarget.textContent = "🔗"; }, 1200);
   });
-
-  function bindTouchHold(id, dir) {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.addEventListener("pointerdown", function (e) { e.preventDefault(); if (canvasGame) canvasGame.setKey(dir, true); });
-    el.addEventListener("pointerup", function () { if (canvasGame) canvasGame.setKey(dir, false); });
-    el.addEventListener("pointerleave", function () { if (canvasGame) canvasGame.setKey(dir, false); });
-  }
-  bindTouchHold("touch-left", "left");
-  bindTouchHold("touch-right", "right");
-  document.getElementById("touch-fire")?.addEventListener("pointerdown", function (e) { e.preventDefault(); if (canvasGame) canvasGame.fire(); });
-
-  // Sound toggle
-  const soundBtn = document.getElementById("sound-toggle-btn");
-  const soundIcon = document.getElementById("sound-icon");
-  soundBtn?.addEventListener("click", function () {
-    const next = !GAMES.AudioFX.isEnabled();
-    GAMES.AudioFX.setEnabled(next);
-    soundBtn.setAttribute("aria-pressed", next ? "true" : "false");
-    if (soundIcon) soundIcon.textContent = next ? "🔊" : "🔇";
+  document.querySelectorAll("#react-btns .react-btn").forEach(b => b.addEventListener("click", function () {
+    if (!currentGame) return;
+    state.votes[currentGame.id] = Number(b.getAttribute("data-r"));
+    save(); ENG.AudioFX.click(); updateVoteButtons();
+  }));
+  document.querySelectorAll("[data-tk]").forEach(b => {
+    const k = b.getAttribute("data-tk");
+    b.addEventListener("pointerdown", e => { e.preventDefault(); if (currentCtrl && currentCtrl.setKey) currentCtrl.setKey(k, true); });
+    b.addEventListener("pointerup", () => { if (currentCtrl && currentCtrl.setKey) currentCtrl.setKey(k, false); });
+    b.addEventListener("pointerleave", () => { if (currentCtrl && currentCtrl.setKey) currentCtrl.setKey(k, false); });
   });
+  document.getElementById("touch-fire").addEventListener("pointerdown", e => { e.preventDefault(); if (currentCtrl && currentCtrl.fire) currentCtrl.fire(); });
 
-  // Language buttons
-  document.querySelectorAll(".lang-btn").forEach(function (btn) {
-    btn.addEventListener("click", function () { applyLang(btn.getAttribute("data-lang")); });
+  // Profile & Partner API modals
+  const pm = document.getElementById("profile-modal");
+  const openProf = () => { document.getElementById("nick-input").value = state.nick; pm.hidden = false; };
+  document.getElementById("profile-btn").addEventListener("click", openProf);
+  document.getElementById("footer-profile-btn").addEventListener("click", openProf);
+  document.getElementById("feed-info-btn").addEventListener("click", openProf);
+  document.getElementById("close-profile-btn").addEventListener("click", () => { pm.hidden = true; });
+  pm.addEventListener("click", e => { if (e.target === pm) pm.hidden = true; });
+  document.getElementById("save-nick-btn").addEventListener("click", function () {
+    const v = document.getElementById("nick-input").value.trim();
+    if (v) { state.nick = v; save(); document.getElementById("wallet-msg").textContent = state.lang === "en" ? "Profile name saved." : "Oyuncu adı kaydedildi."; }
   });
-
-  // Save player handle
-  const saveNameBtn = document.getElementById("save-name-btn");
-  saveNameBtn?.addEventListener("click", function () {
-    const v = (document.getElementById("player-name-input")?.value || "").trim();
-    if (v) {
-      state.name = v;
-      saveState();
-      saveNameBtn.textContent = t("savedBtn");
-      setTimeout(function () { saveNameBtn.textContent = t("saveBtn"); }, 1200);
-    }
-  });
-
-  // Optional Read-Only Web3 Wallet Connect
-  const walletBtn = document.getElementById("wallet-btn");
-  const walletFeedback = document.getElementById("wallet-feedback");
-  walletBtn?.addEventListener("click", async function () {
+  document.getElementById("wallet-btn").addEventListener("click", async function () {
+    const msg = document.getElementById("wallet-msg");
     if (!window.ethereum || typeof window.ethereum.request !== "function") {
-      if (walletFeedback) walletFeedback.textContent = t("walletMissing");
+      msg.textContent = state.lang === "en" ? "No Web3 wallet extension detected — guest mode active." : "Tarayıcıda MetaMask/Rabby algılanmadı — misafir modunda tüm oyunları oynayabilirsiniz.";
       return;
     }
     try {
       const accs = await window.ethereum.request({ method: "eth_requestAccounts" });
-      if (accs && accs[0]) {
-        state.wallet = accs[0];
-        saveState();
-        walletBtn.classList.add("is-connected");
-        walletBtn.textContent = accs[0].slice(0, 6) + "..." + accs[0].slice(-4);
-        if (walletFeedback) walletFeedback.textContent = t("walletConnected") + accs[0];
-        refreshProfileUI();
-      }
+      if (accs && accs[0]) { state.wallet = accs[0]; save(); msg.textContent = (state.lang === "en" ? "Connected: " : "Bağlandı: ") + accs[0]; }
     } catch (_e) {}
   });
 
+  // Footer mode & optional external approved feed loader
+  const host = window.location.hostname.toLowerCase();
+  document.getElementById("footer-mode").textContent = host.includes("ipfs") ? "IPFS · GATEWAY" : host.endsWith(".web3") ? "WEB3 · POLYGON" : "HTTPS · EDGE (" + host + ")";
+
+  async function maybeLoadExternalFeed() {
+    if (!CFG.externalFeedUrl) return;
+    try {
+      const res = await fetch(CFG.externalFeedUrl, { cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data && Array.isArray(data.games)) {
+        const added = CAT.registerExternalGames(data.games);
+        if (added > 0) { applyLang(state.lang); }
+      }
+    } catch (_e) {}
+  }
+
+  window.addEventListener("hashchange", route);
+  refreshHeader();
+  renderRecent();
   applyLang(state.lang);
-  applyPlatformInfo();
-  refreshProfileUI();
-  GAMES.startHeroDemo(document.getElementById("hero-demo-canvas"));
+  maybeLoadExternalFeed();
 })();

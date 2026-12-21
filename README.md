@@ -1,15 +1,8 @@
-# GLOBAL LIFE PLAY — Web3 Arcade & Oyun Platformu
+# GLOBAL LIFE PLAY (v2.0.0)
 
-Global Life Grup için sıfırdan geliştirilmiş, Dekomim'den tamamen bağımsız tasarıma sahip, kurulumsuz 60 FPS tarayıcı içi Web3 oyun platformu (`globallifegrup.web3` + `https://web3.dekomim.app`).
+`GLOBAL LIFE PLAY`, **KralOyun tarzı aydınlık portal deneyimi** ile **%100 özgün, reklamsız ve IPFS uyumlu** bir Web3 tarayıcı oyun platformudur.
 
-## Oynanabilir Oyunlar (4 Adet — 60 FPS HTML5 Canvas + Web Audio)
-1. **NEON DRIFT** (Arcade) — Siber otoyol hız ve engel kaçış oyunu
-2. **ASTEROID PULSE** (Aksiyon) — Plazma atışlı uzay göktaşı nişancı oyunu
-3. **CYBER BREAKER** (Arcade) — Çok katmanlı neon blok kırma oyunu
-4. **MATRIX MEMORY** (Strateji) — 3×3 ışık dizisi hafıza & refleks oyunu
-
-## Özellikler
-- Çift dilli (`TR` / `EN`) anlık geçiş
-- Yerel rekorlar, Oyuncu XP, Seviye ve 4 Başarım Rozeti
-- Sıfır harici CDN, %100 göreceli (`./`) IPFS ve Cloudflare Pages uyumlu yapı
-- Klavye, fare ve mobil dokunmatik kontroller + isteğe bağlı salt-okunur Web3 cüzdan kimliği
+- **Canlı Web2 (Cloudflare Pages):** https://web3.dekomim.app/
+- **Süresiz Web3 Alan Adı (Polygon):** `globallifegrup.web3`
+- **Yerleşik Katalog:** 20 özgün HTML5 oyun (Ateş ve Buz, Otoyol Yarışı, Park Ustası, Altın Penaltı, Turbo Hava Hokeyi, Sayı Birleştir 2048, Blok Kule, Renkli Balonlar, Meyve Yılanı, Gökyüzü Zıplayışı, Stil Atölyesi, Matematik Roketi, Piksel Sanat, Dörtlü Sıra, Meyve Kesme, Kelime Avı, Neon Drift, Asteroid Pulse, Cyber Breaker, Matrix Memory)
+- **Yasal Yayıncı Kataloğu Desteği:** Onaylı `GameDistribution` / `Famobi` hesabınızdan alacağınız JSON beslemesini `external-feed.example.json` şemasına göre `external-feed.json` olarak kaydedip `config.js` → `externalFeedUrl` alanına yazarak yüzlerce lisanslı `iframe` oyunu ekleyebilirsiniz.

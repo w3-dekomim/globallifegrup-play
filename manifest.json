@@ -1,7 +1,7 @@
 {
   "name": "GLOBAL LIFE PLAY — Ücretsiz Online Oyunlar",
   "short_name": "GL Play",
-  "description": "1.263+ ücretsiz, kurulumsuz HTML5 tarayıcı oyun portalı: Araba, Kız, Spor, İki Kişilik, Bulmaca ve Macera.",
+  "description": "2.065+ ücretsiz, kurulumsuz HTML5 tarayıcı oyun portalı: Araba, Kız, Spor, İki Kişilik, Bulmaca, Parkur ve Macera.",
   "lang": "tr-TR",
   "start_url": "./?source=pwa",
   "scope": "./",

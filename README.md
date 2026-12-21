@@ -1,15 +1,15 @@
-# Global Life Play v4.0.0 — SEO Mimarisi, PWA, Türkçe Akıllı Arama & Gece/Sinema Modu
+# Global Life Play v5.0.0 — 2.065 Oyun, Sürpriz Çark, Günlük Görevler, 4 Tema & Tam SEO
 
 **Canlı Adresler:**
 - Web2 HTTPS (Cloudflare Pages): `https://web3.dekomim.app/`
 - Web3 Alan Adı (Polygon / Unstoppable Domains): `globallifegrup.web3`
 
-## v4.0.0 Yenilikleri
-- **Statik SEO & Güven Sayfaları:** `24` kategori sayfası (`/kategori/<slug>/`), `204` oyun açılış sayfası (`/oyun/<slug>/`), `4` güven/yasal sayfa (`/hakkimizda/`, `/gizlilik/`, `/iletisim/`, `/dmca/`), özel `404.html` ve `239` URL'li `sitemap.xml` (`CollectionPage`, `VideoGame`, `BreadcrumbList`, `SearchAction` JSON-LD).
-- **PWA & Çevrimdışı Destek:** `manifest.json`, `icon-192.png`, `icon-512.png` ve `sw.js` (24 yerleşik/MIT oyun çevrimdışı önbellekli).
-- **Oyun Deneyimi:** Gece / Gündüz Teması, Sinema / Odak Modu, Yatay/Dikey-Mobil/Reklamsız filtre çipleri, Türkçe→İngilizce eş anlamlı akıllı arama & klavye gezintisi (`/` kısayolu), `8` başarım rozeti, günlük giriş serisi (`+25 XP`) ve XP seviye çubuğu.
-- **Tam 12'li 3B İkon Seti:** `ico-kelime.webp` ve `ico-egitici.webp` eklendi; emoji eksiği kalmadı.
-- **Güvenlik & Kalite:** HTML/öznitelik kaçış (XSS) koruması, sıfır-zıplamalı katalog yüklemesi, güncel SSS metinleri ve `catalog.js` `"birlestirme"` yazım düzeltmesi.
-
-## İçerik
-- **1.263 HTML5 Oyun:** `1.239` GameMonetize ticari oyun (`gm-catalog.json`) + `4` MIT açık kaynak klasik (`LICENSES.md`) + `20` özgün HTML5 oyun.
+## v5.0.0 Yenilikleri
+- **2.065 HTML5 Oyun:** `2.040` GameMonetize ticari oyun (`gm-catalog.json`, sayfa 1–8) + `4` MIT açık kaynak klasik + `21` özgün HTML5 oyun (yeni: **`Çöp Adam Parkur`** — `games-v5.js`).
+- **Sürpriz Oyun Çarkı (`Spin Wheel`):** Günlük `+10..50 XP` ödüllü, animasyonlu 10 dilimli Canvas oyun çarkı.
+- **Günlük Görevler & Sandık:** 3 döner görev ve tümü bitince **`+75 XP`** Günlük Sandık ödülü.
+- **4 Canlı Tema:** `Gökyüzü`, `Gece`, `Gün Batımı` ve `Neon Arcade`.
+- **Akıllı Çalma Listeleri:** *5 Dakikalık Mola*, *Arkadaşla VS*, *Kafa Çalıştır*, *Mobil / Tek Elle*, *%100 Reklamsız Klasikler*.
+- **Oyuncu Kartı (PNG), Rekorlarım & Kişisel Oyun Notu:** Paylaşılabilir `800×420` oyuncu kartı indirme ve oyun bazlı yerel not defteri.
+- **Canlı Akış & Konfor:** Popüler oyunlar ticker şeridi, yapışkan cam efektli kategori çubuğu, dikey oyunlar için gerçek oranlı iframe ve yüzen yukarı-çık düğmesi.
+- **Tam Statik SEO:** `24` kategori, `5` çalma listesi, `25` özgün SVG kapak, `2.065` oyun sayfası, `4` güven/yasal sayfa ve dev `sitemap.xml`.

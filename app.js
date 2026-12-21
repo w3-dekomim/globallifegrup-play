@@ -581,6 +581,7 @@
     state.recent = [g.id].concat(state.recent.filter(x => x !== g.id)).slice(0, 12);
     save();
     checkBadges(g);
+    if (window.GLG_V5) { window.GLG_V5.recordGameQuest(g); window.GLG_V5.loadGameNote(g.slug); }
     renderRecent();
     refreshHeader();
 
@@ -634,7 +635,7 @@
         const xp = Math.max(15, Math.floor(s / 8));
         state.xp += xp;
         if (s > (state.bests[g.id] || 0)) state.bests[g.id] = s;
-        save(); checkBadges(g); refreshHeader();
+        save(); checkBadges(g); if (window.GLG_V5) window.GLG_V5.refreshHighScores(); refreshHeader();
         document.getElementById("go-title").textContent = t("gameOver");
         document.getElementById("go-sub").textContent = t("scoreWord") + s + t("xpWord") + xp;
         document.getElementById("game-over-overlay").hidden = false;
@@ -691,6 +692,15 @@
       showOnly("view-list");
       const games = CAT.GAMES.filter(g => g.categories.includes(slug));
       renderListView(cat ? catName(cat) : slug, games, `<button type="button" data-route="#/">${state.lang === "en" ? "Home" : "Ana Sayfa"}</button> › <button type="button" data-route="#/tum-kategoriler">${esc(t("allCatsBtn"))}</button> › <span>${esc(catName(cat))}</span>`, false);
+      window.scrollTo({ top: 0 });
+      return;
+    }
+    if (h.startsWith("#/liste/")) {
+      const slug = h.replace("#/liste/", "").split("?")[0];
+      const pl = window.GLG_V5 && window.GLG_V5.getPlaylist ? window.GLG_V5.getPlaylist(slug) : null;
+      showOnly("view-list");
+      const title = pl ? (state.lang === "en" ? pl.titleEn : pl.titleTr) : slug;
+      renderListView(title, pl ? pl.games : CAT.GAMES, `<button type="button" data-route="#/">${state.lang === "en" ? "Home" : "Ana Sayfa"}</button> › <span>${esc(title)}</span>`, false);
       window.scrollTo({ top: 0 });
       return;
     }
@@ -938,7 +948,7 @@
   document.querySelectorAll("#react-btns .react-btn").forEach(b => b.addEventListener("click", function () {
     if (!currentGame) return;
     state.votes[currentGame.id] = Number(b.getAttribute("data-r"));
-    save(); checkBadges(currentGame); ENG.AudioFX.click(); updateVoteButtons();
+    save(); checkBadges(currentGame); if (window.GLG_V5) window.GLG_V5.recordVoteQuest(); ENG.AudioFX.click(); updateVoteButtons();
   }));
   document.querySelectorAll("[data-tk]").forEach(b => {
     const k = b.getAttribute("data-tk");
@@ -978,10 +988,11 @@
 
   let gmNextPage = Number(CFG.gmNextPageStart || 4);
   function refreshMetaLabels() {
-    document.getElementById("version-tag").textContent = `${CFG.version || "v4.0.0"} · ${fmtNum(CAT.GAMES.length)} ${state.lang === "en" ? "HTML5 Games" : "HTML5 Oyun"}`;
+    document.getElementById("version-tag").textContent = `${CFG.version || "v5.0.0"} · ${fmtNum(CAT.GAMES.length)} ${state.lang === "en" ? "HTML5 Games" : "HTML5 Oyun"}`;
   }
   function safeSoftRefresh() {
     refreshMetaLabels();
+    if (window.GLG_V5) window.GLG_V5.refreshTicker();
     if (!document.getElementById("view-home").hidden) renderHome(true);
     else if (!document.getElementById("view-list").hidden) route();
   }

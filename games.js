@@ -328,8 +328,10 @@
       if ((game.engine === "iframe" && game.embedUrl) || (game.engine === "local-iframe" && game.localUrl)) {
         const src = game.engine === "local-iframe" ? game.localUrl : game.embedUrl;
         const safeTitle = String(game.title || "Game").replace(/"/g, "&quot;");
+        const isPort = Boolean(game.isPortrait);
+        const cls = isPort ? "glp-iframe glp-iframe-portrait" : "glp-iframe";
         const refAttr = game.engine === "local-iframe" ? 'referrerpolicy="same-origin"' : 'referrerpolicy="no-referrer-when-downgrade"';
-        container.innerHTML = `<iframe class="glp-iframe" src="${src}" allow="autoplay; fullscreen; gamepad *; accelerometer *; gyroscope *; clipboard-write *" allowfullscreen loading="eager" ${refAttr} title="${safeTitle}"></iframe>`;
+        container.innerHTML = `<iframe class="${cls}" src="${src}" allow="autoplay; fullscreen; gamepad *; accelerometer *; gyroscope *; clipboard-write *" allowfullscreen loading="eager" ${refAttr} title="${safeTitle}"></iframe>`;
         return {
           pause: function () {},
           resume: function () {},

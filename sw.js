@@ -1,23 +1,25 @@
-// Global Life Play v4.0.0 — Hafif Çevrimdışı PWA Service Worker
-// Yalnızca kendi kökenimizdeki (same-origin) çekirdek kabuğu ve 24 yerleşik/MIT oyunu önbelleğe alır.
-const CACHE = "glg-play-v4.0.1";
+// Global Life Play v5.0.0 — Hafif Çevrimdışı PWA Service Worker
+// Yalnızca kendi kökenimizdeki (same-origin) çekirdek kabuğu ve 25 yerleşik/MIT oyunu önbelleğe alır.
+const CACHE = "glg-play-v5.0.0";
 const CORE_ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=4.0.1",
-  "./config.js?v=4.0.0",
-  "./icons.js?v=4.0.0",
-  "./catalog.js?v=4.0.0",
-  "./games.js?v=4.0.0",
-  "./games-arcade.js?v=4.0.0",
-  "./games-puzzle.js?v=4.0.0",
-  "./games-multi.js?v=4.0.0",
-  "./games-creative.js?v=4.0.0",
-  "./games-mit.js?v=4.0.0",
-  "./app.js?v=4.0.1",
-  "./favicon.svg?v=4.0.0",
-  "./banner-bg.webp?v=4.0.0",
-  "./mascot-duo.webp?v=4.0.0",
+  "./styles.css?v=5.0.0",
+  "./config.js?v=5.0.0",
+  "./icons.js?v=5.0.0",
+  "./catalog.js?v=5.0.0",
+  "./games.js?v=5.0.0",
+  "./games-arcade.js?v=5.0.0",
+  "./games-puzzle.js?v=5.0.0",
+  "./games-multi.js?v=5.0.0",
+  "./games-creative.js?v=5.0.0",
+  "./games-mit.js?v=5.0.0",
+  "./games-v5.js?v=5.0.0",
+  "./app.js?v=5.0.0",
+  "./v5-features.js?v=5.0.0",
+  "./favicon.svg?v=5.0.0",
+  "./banner-bg.webp?v=5.0.0",
+  "./mascot-duo.webp?v=5.0.0",
   "./manifest.json",
   "./mit-underrun.html",
   "./mit-radius-raid.html",
@@ -47,7 +49,6 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // HTML navigasyonları: önce ağ, çevrimdışıysa önbellek
   if (req.mode === "navigate") {
     event.respondWith(
       fetch(req)
@@ -63,7 +64,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Katalog JSON: önce önbellek + arka planda güncelle (stale-while-revalidate)
   if (url.pathname.endsWith("gm-catalog.json")) {
     event.respondWith(
       caches.open(CACHE).then((cache) =>
@@ -79,7 +79,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Statik dosyalar (CSS/JS/WebP/MIT HTML): cache-first
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached;

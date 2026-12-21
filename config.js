@@ -9,7 +9,7 @@ window.GLG_PLAY_CONFIG = {
   walletAddress: "0x2A6FDf0a589de5280D53E7284dE04768c36978De",
   updatedAtTr: "21 Aralık 2026",
   updatedAtEn: "December 21, 2026",
-  version: "v2.3.0",
+  version: "v3.0.0",
   // Sayfa başına gösterilecek maksimum oyun (binlerce oyun için sayfalama)
   pageSize: 24,
   // GameDistribution embed URL'lerine otomatik eklenen onaylı referans adres

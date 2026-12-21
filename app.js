@@ -118,13 +118,22 @@
     });
   }
 
+  function iconHtml(slug, fallbackEmoji) {
+    if (window.GLG_ICONS && typeof window.GLG_ICONS.get === "function") return window.GLG_ICONS.get(slug, fallbackEmoji);
+    return fallbackEmoji || "🎮";
+  }
+
   function renderNav() {
     const scroll = document.getElementById("cat-scroll");
     const moreGrid = document.getElementById("more-grid");
     const navCats = CAT.CATEGORIES.filter(c => c.nav);
     const moreCats = CAT.CATEGORIES.filter(c => !c.nav);
-    scroll.innerHTML = navCats.map(c => `<button type="button" class="cat-item" data-cat-slug="${c.slug}"><span class="ci">${c.icon}</span><span>${catName(c)}</span></button>`).join("");
-    moreGrid.innerHTML = moreCats.map(c => `<button type="button" class="more-link" data-cat-slug="${c.slug}"><span>${c.icon}</span><span>${catName(c)}</span></button>`).join("");
+    scroll.innerHTML = navCats.map(c => `<button type="button" class="cat-item" data-cat-slug="${c.slug}"><span class="ci">${iconHtml(c.slug, c.icon)}</span><span class="cl">${catName(c)}</span></button>`).join("");
+    moreGrid.innerHTML = moreCats.map(c => `<button type="button" class="more-link" data-cat-slug="${c.slug}"><span class="ml-ico">${iconHtml(c.slug, c.icon)}</span><span>${catName(c)}</span></button>`).join("");
+    const ms = document.getElementById("more-icon-slot");
+    if (ms) ms.innerHTML = iconHtml("daha", "⋯");
+    const cs = document.getElementById("crown-icon-slot");
+    if (cs) cs.innerHTML = iconHtml("crown", "👑");
     document.querySelectorAll("[data-cat-slug]").forEach(function (b) {
       b.addEventListener("click", function () {
         document.getElementById("more-menu").hidden = true;
@@ -281,7 +290,7 @@
       const dg = document.getElementById("dir-grid");
       dg.innerHTML = CAT.CATEGORIES.filter(c => !c.isHome).map(c => {
         const count = CAT.GAMES.filter(g => g.categories.includes(c.slug)).length;
-        return `<button type="button" class="dir-tile" data-route="#/kategori/${c.slug}"><span>${c.icon} ${catName(c)}</span><span class="dir-count">${count}</span></button>`;
+        return `<button type="button" class="dir-tile" data-route="#/kategori/${c.slug}"><span class="dt-l"><span class="dt-ico" style="background:${c.color}22;">${iconHtml(c.slug, c.icon)}</span><span>${catName(c)}</span></span><span class="dir-count">${count}</span></button>`;
       }).join("");
       bindGameButtons(dg);
       return;
